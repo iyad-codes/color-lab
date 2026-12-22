@@ -31,3 +31,12 @@ copyBtn.addEventListener("click", async () => {
         copyBtn.textContent = "Copy failed";
     }
 });
+
+const colorPicker = document.getElementById("colorPicker");
+
+colorPicker.addEventListener("input", () => {
+    const selectedColor = colorPicker.value;
+
+    colorBox.style.backgroundColor = selectedColor;
+    colorCode.textContent = selectedColor;
+});
