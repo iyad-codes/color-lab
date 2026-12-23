@@ -115,9 +115,76 @@
       *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
   </style>
+  <style>
+    body { background: #c7a8f1; padding: clamp(10px, 2.4vw, 38px); }
+    .site-frame { overflow: clip; background: #fbf9f5; border-radius: 3px; }
+    .landing { position: relative; overflow: hidden; background: radial-gradient(ellipse at 23% 37%, #a27bea 0%, transparent 43%), linear-gradient(180deg, #b38bef 0%, #dbc8f5 63%, #f4eef8 88%, #fbf9f5 100%); }
+    .landing::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .13; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.28' d='M0 0h180v180H0z'/%3E%3C/svg%3E"); }
+    header { position: relative; border: 0; z-index: 2; }
+    .shell { width: min(1350px, calc(100% - clamp(40px, 9vw, 150px))); }
+    .nav { height: 78px; }
+    .brand, .nav-links a, .nav-actions { color: #322064; }
+    .brand svg, .brand span { color: #5131ac; }
+    .nav-links a.active { color: #30205c; }
+    .nav-links a:hover { color: #5831bd; }
+    .small-button { border-color: #59418a55; }
+    .hero { position: relative; min-height: min(720px, calc(100svh - 125px)); padding: 24px 0 65px; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .intro { z-index: 1; color: #30205c; }
+    .intro .eyebrow { color: #5131a4; letter-spacing: 3px; font-size: 11px; }
+    .intro .dot { background: #5830bb; }
+    h1 { font-family: 'Noto Naskh Arabic', 'Times New Roman', Tahoma, serif; font-size: clamp(57px, 6.5vw, 110px); line-height: 1.14; letter-spacing: -.045em; margin: 23px 0 18px; }
+    h1 em { color: #5934b6; }
+    .intro p { color: #49376b; font-size: clamp(16px, 1.35vw, 22px); line-height: 1.85; max-width: 520px; }
+    .hero-actions { display: flex; align-items: center; gap: 22px; margin-top: 28px; }
+    .round-link { position: relative; display: grid; place-items: center; width: 94px; height: 94px; flex: 0 0 94px; border-radius: 50%; background: #5531ad; color: #fff1dc; transition: transform .25s; }
+    .round-link:hover { transform: scale(1.08); }
+    .round-link svg { position: absolute; width: 90px; height: 90px; animation: spin 18s linear infinite; }
+    .round-link b { font-size: 30px; font-weight: 400; }
+    .hero-note { color: #503a7e; font-size: 13px; line-height: 1.7; }
+    .hero-art { min-height: 0; height: clamp(350px, 39vw, 590px); overflow: visible; background: transparent; border-radius: 0; isolation: auto; }
+    .hero-art::before { display: none; }
+    .hero-art canvas { z-index: 2; filter: drop-shadow(0 22px 22px #52318c40); }
+    .orbit-lines { position: absolute; inset: 5%; width: 90%; height: 90%; pointer-events: none; z-index: 1; transform: rotate(-18deg); opacity: .56; }
+    .orbit-lines ellipse { fill: none; stroke: #f7e9ff; stroke-width: 1; stroke-dasharray: 3 6; }
+    .art-tag { position: absolute; z-index: 3; padding: 8px 12px; border: 1px solid #f9edffb0; border-radius: 100px; color: #473076; background: #eee1ff80; backdrop-filter: blur(8px); font: 10px monospace; letter-spacing: 1px; pointer-events: none; }
+    .tag-one { top: 12%; left: 5%; }
+    .tag-two { bottom: 13%; right: 2%; }
+    .pointer-glow { position: absolute; width: 330px; height: 330px; left: 0; top: 0; pointer-events: none; background: radial-gradient(circle, #fff5ff66, transparent 68%); opacity: 0; transform: translate(-50%,-50%); transition: opacity .3s; z-index: 0; }
+    .orbit-lines { transform: translate(calc(var(--parallax-x, 0px) * -1), calc(var(--parallax-y, 0px) * -1)) rotate(-18deg); }
+    .art-tag { transform: translate(var(--parallax-x, 0px), var(--parallax-y, 0px)); }
+    .landing.tracking .pointer-glow { opacity: 1; }
+    .scroll-hint { position: absolute; bottom: 18px; inset-inline-start: 0; display: flex; align-items: center; gap: 9px; color: #604b85; font: 10px monospace; letter-spacing: 1.6px; }
+    .scroll-hint::before { content: ''; width: 32px; height: 1px; background: currentColor; }
+    .intro, .hero-art { animation: arrive .8s both; }
+    .hero-art { animation-delay: .12s; }
+    .gallery { border-top: 0; padding-top: 34px; }
+    .section-heading h2, .about h2 { font-family: 'Noto Naskh Arabic', 'Times New Roman', Tahoma, serif; color: #352165; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .still *, .still *::before, .still *::after { animation-play-state: paused !important; }
+    @media (max-width: 680px) {
+      .shell { width: calc(100% - 32px); }
+      .nav { height: 62px; }
+      .hero { min-height: 0; grid-template-columns: 1fr; padding: 22px 0 40px; gap: 0; }
+      h1 { font-size: clamp(48px, 11vw, 76px); margin: 13px 0 9px; }
+      .intro p { margin: 0; }
+      .hero-actions { margin-top: 14px; gap: 12px; }
+      .round-link { width: 70px; height: 70px; flex-basis: 70px; }
+      .round-link svg { width: 68px; height: 68px; }
+      .hero-art { height: 290px; }
+      .scroll-hint { bottom: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro, .hero-art { animation: none; }
+      .round-link svg { animation: none; }
+    }
+  </style>
 </head>
 <body>
-  <header id="home">
+  <div class="site-frame">
+  <div class="landing" id="home">
+  <div class="pointer-glow" aria-hidden="true"></div>
+  <header>
     <nav class="shell nav" aria-label="Navigation">
       <a class="brand" href="#home" aria-label="Forma Studio home">
         <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M20 1 25 14 39 20 25 25 20 39 14 25 1 20 14 14Z"/><circle cx="20" cy="20" r="4" fill="#f5f3ed"/></svg>
@@ -134,20 +201,28 @@
       </div>
     </nav>
   </header>
-  <main class="shell">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero shell" aria-labelledby="hero-title">
       <div class="intro">
-        <div class="eyebrow"><i class="dot"></i> FORMA / AI DESIGN STUDIO</div>
-        <h1 id="hero-title" data-ar="هويات بصرية<br><em>بخيال ذكي.</em>" data-en="Visual identities<br><em>with AI imagination.</em>">هويات بصرية<br><em>بخيال ذكي.</em></h1>
-        <p data-ar="معرض تجريبي لشعارات وهويات بصرية صُممت بمساعدة الذكاء الاصطناعي. اكتشف الأشكال والألوان والحركة في كل مشروع." data-en="An experimental collection of logos and visual identities created with AI assistance. Explore shape, color, and motion in every project.">معرض تجريبي لشعارات وهويات بصرية صُممت بمساعدة الذكاء الاصطناعي. اكتشف الأشكال والألوان والحركة في كل مشروع.</p>
-        <a class="cta" href="#work"><span data-ar="استكشف الأعمال" data-en="Explore work">استكشف الأعمال</span><span aria-hidden="true">↘</span></a>
+        <div class="eyebrow"><i class="dot"></i> CREATIVE PORTFOLIO / 01</div>
+        <h1 id="hero-title" data-ar="مرحبًا، أنا <em>فورما.</em>" data-en="Hello, I’m <em>Forma.</em>">مرحبًا، أنا <em>فورما.</em></h1>
+        <p data-ar="استوديو إبداعي أستكشف فيه عالم الشعارات والهويات البصرية باستخدام الذكاء الاصطناعي. أُحوّل الأفكار إلى أشكال تنبض بالحركة." data-en="An independent creative studio exploring logos and visual identities with AI. I turn ideas into expressive forms in motion.">استوديو إبداعي أستكشف فيه عالم الشعارات والهويات البصرية باستخدام الذكاء الاصطناعي. أُحوّل الأفكار إلى أشكال تنبض بالحركة.</p>
+        <div class="hero-actions">
+          <a class="round-link" href="#work" aria-label="استكشف الأعمال">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="circleText" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0"/></defs><text fill="currentColor" font-size="10" letter-spacing="2.4"><textPath href="#circleText">EXPLORE WORK • EXPLORE WORK • </textPath></text></svg>
+            <b aria-hidden="true">↘</b>
+          </a>
+          <span class="hero-note" data-ar="اكتشف معرض الأعمال" data-en="Discover the collection">اكتشف معرض الأعمال</span>
+        </div>
       </div>
       <div class="hero-art" role="img" aria-label="Animated iridescent three-dimensional knot sculpture">
         <canvas id="knot"></canvas>
-        <div class="art-meta top"><span><i class="live"></i> FORM STUDY</span><span>FIG. 01</span></div>
-        <div class="art-meta bottom"><span>FORMA / 3D</span><span>PROCEDURAL ART</span></div>
+        <svg class="orbit-lines" viewBox="0 0 500 500" aria-hidden="true"><ellipse cx="250" cy="250" rx="230" ry="150" transform="rotate(30 250 250)"/><ellipse cx="250" cy="250" rx="230" ry="150" transform="rotate(-30 250 250)"/></svg>
+        <span class="art-tag tag-one">FORM / 01</span><span class="art-tag tag-two">MOVE CURSOR ↗</span>
       </div>
+      <div class="scroll-hint" aria-hidden="true">FORMA STUDIO / 2026</div>
     </section>
+  </div>
+  <main class="shell">
     <section id="work" class="gallery" aria-labelledby="work-title">
       <div class="section-heading">
         <div><div class="eyebrow"><i class="dot"></i> SELECTED WORK</div><h2 id="work-title" data-ar="الأعمال المختارة" data-en="Selected work">الأعمال المختارة</h2></div>
@@ -162,6 +237,7 @@
     </section>
   </main>
   <footer><div class="shell foot"><span>© FORMA STUDIO</span><span data-ar="معرض تجريبي للتصميم" data-en="Experimental design portfolio">معرض تجريبي للتصميم</span></div></footer>
+  </div>
   <dialog id="detail" aria-labelledby="detail-title">
     <div class="dialog-art" id="detail-art"></div>
     <div class="dialog-body">
@@ -221,23 +297,54 @@
       document.querySelectorAll('[data-ar]').forEach(el => { el.innerHTML = el.dataset[lang]; });
       const b = document.querySelector('#language'); b.textContent = lang === 'ar' ? 'EN' : 'عربي';
       b.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل للعربية');
+      document.querySelector('.round-link').setAttribute('aria-label', lang === 'ar' ? 'استكشف الأعمال' : 'Explore work');
       updateMotionLabel(); render();
     };
     const canvas = document.querySelector('#knot'), ctx = canvas.getContext('2d');
     let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches, angle = .45, last = 0, width = 0, height = 0;
+    const landing = document.querySelector('.landing'), stage = document.querySelector('.hero-art');
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    const glow = document.querySelector('.pointer-glow');
+    function resetPointer() {
+      pointer.targetX = 0; pointer.targetY = 0;
+      landing.classList.remove('tracking');
+    }
+    landing.addEventListener('pointermove', e => {
+      if (!moving || e.pointerType === 'touch') return;
+      const r = landing.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      glow.style.left = `${e.clientX - r.left}px`;
+      glow.style.top = `${e.clientY - r.top}px`;
+      pointer.targetX = Math.max(-1, Math.min(1, (e.clientX - s.left - s.width / 2) / (r.width / 2)));
+      pointer.targetY = Math.max(-1, Math.min(1, (e.clientY - s.top - s.height / 2) / (r.height / 2)));
+      landing.classList.add('tracking');
+    });
+    landing.addEventListener('pointerleave', resetPointer);
+    const roundLink = document.querySelector('.round-link');
+    roundLink.addEventListener('pointermove', e => {
+      if (!moving || e.pointerType === 'touch') return;
+      const r = roundLink.getBoundingClientRect();
+      roundLink.style.translate = `${(e.clientX-r.left-r.width/2)*.18}px ${(e.clientY-r.top-r.height/2)*.18}px`;
+    });
+    roundLink.addEventListener('pointerleave', () => { roundLink.style.translate = ''; });
     function updateMotionLabel() {
       const b = document.querySelector('#motion');
       b.textContent = moving ? 'Ⅱ' : '▶';
       b.title = lang === 'ar' ? (moving ? 'إيقاف الحركة' : 'تشغيل الحركة') : (moving ? 'Pause motion' : 'Play motion');
       b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(!moving));
     }
-    document.querySelector('#motion').onclick = () => { moving = !moving; updateMotionLabel(); };
+    document.querySelector('#motion').onclick = () => {
+      moving = !moving; document.documentElement.classList.toggle('still', !moving);
+      if (!moving) { resetPointer(); roundLink.style.translate = ''; }
+      updateMotionLabel();
+    };
     function resize() {
       const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
       width = r.width; height = r.height; canvas.width = width*d; canvas.height = height*d;
       ctx.setTransform(d,0,0,d,0,0);
     }
     new ResizeObserver(resize).observe(canvas); resize(); updateMotionLabel();
+    document.documentElement.classList.toggle('still', !moving);
     const add = (a,b) => a.map((v,i)=>v+b[i]);
     const mul = (a,s) => a.map(v=>v*s);
     const sub = (a,b) => a.map((v,i)=>v-b[i]);
@@ -248,8 +355,14 @@
     function draw(time) {
       if (moving && last) angle += Math.min(time-last,40)*.00028;
       last = time;
+      pointer.x += (pointer.targetX - pointer.x) * .075;
+      pointer.y += (pointer.targetY - pointer.y) * .075;
+      stage.style.setProperty('--parallax-x', `${pointer.x * 17}px`);
+      stage.style.setProperty('--parallax-y', `${pointer.y * 14}px`);
       ctx.clearRect(0,0,width,height);
-      const ca=Math.cos(angle), sa=Math.sin(angle), cb=Math.cos(.52), sb=Math.sin(.52);
+      const viewAngle = angle + pointer.x * .8;
+      const tilt = .52 + pointer.y * .48;
+      const ca=Math.cos(viewAngle), sa=Math.sin(viewAngle), cb=Math.cos(tilt), sb=Math.sin(tilt);
       const rotate = p => { const x=p[0]*ca+p[2]*sa, z=-p[0]*sa+p[2]*ca; return [x,p[1]*cb-z*sb,p[1]*sb+z*cb]; };
       const rings=[], world=[], n=150, sides=16, scale=Math.min(width,height)*.195;
       for(let i=0;i<n;i++) {
