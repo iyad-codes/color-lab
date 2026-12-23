@@ -8,8 +8,8 @@
     try {
       const savedTheme = localStorage.getItem('forma-theme');
       document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
-        ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    } catch (_) { document.documentElement.dataset.theme = 'light'; }
+        ? savedTheme : 'dark';
+    } catch (_) { document.documentElement.dataset.theme = 'dark'; }
   </script>
   <title>Forma Studio — معرض التصاميم الذكية</title>
   <style>
@@ -674,14 +674,215 @@ header { border-bottom-color: #a4d7ef2d; }
   .about, .contact { padding: 18px; }
 }
 
+  
+/* Slate glass palette */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --slate-0: #111522;
+  --slate-1: #1E263B;
+  --slate-2: #303D59;
+  --slate-3: #536684;
+  --slate-4: #98A9C4;
+  --slate-5: #DCE3EF;
+  --paper: var(--slate-0);
+  --ink: var(--slate-5);
+  --muted: var(--slate-4);
+  --line: #53668480;
+  --accent: var(--slate-4);
+  --heading: var(--slate-5);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --paper: #DCE3EF;
+  --ink: #1E263B;
+  --muted: #536684;
+  --line: #53668466;
+  --accent: #303D59;
+  --heading: #1E263B;
+}
+body { background: var(--paper); }
+.ambient-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  background: #111522;
+  --ambient-x: 50%;
+  --ambient-y: 45%;
+}
+[data-theme="light"] .ambient-scene { background: #DCE3EF; }
+.ambient-scene::before {
+  content: '';
+  position: absolute;
+  inset: -22%;
+  top: calc(-22% + var(--ambient-scroll-y, 0px));
+  background:
+    radial-gradient(ellipse at 22% 32%, #5366849c 0%, transparent 37%),
+    radial-gradient(ellipse at 76% 67%, #303D59dd 0%, transparent 40%),
+    linear-gradient(125deg, #111522 13%, #1E263B 41%, #536684 48%, #303D59 55%, #111522 83%);
+  animation: ambient-drift 24s ease-in-out infinite alternate;
+}
+[data-theme="light"] .ambient-scene::before {
+  background:
+    radial-gradient(ellipse at 22% 32%, #98A9C499, transparent 37%),
+    radial-gradient(ellipse at 76% 67%, #53668477, transparent 40%),
+    linear-gradient(125deg, #DCE3EF, #98A9C4 47%, #DCE3EF 55%, #98A9C4);
+}
+.ambient-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--ambient-x) var(--ambient-y), #DCE3EF24, #98A9C410 12%, transparent 32%);
+}
+.ambient-render { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.ambient-scene.gpu-ready .ambient-render { opacity: 1; }
+.ambient-scene.gpu-ready::before { opacity: 0; }
+@keyframes ambient-drift {
+  from { transform: translate(-2%, -2%) rotate(-3deg) scale(1.02); }
+  to { transform: translate(3%, 2%) rotate(4deg) scale(1.1); }
+}
+.still .ambient-scene::before { animation-play-state: paused; }
+.site-frame, [data-theme="dark"] .site-frame {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+.landing, [data-theme="dark"] .landing {
+  background: transparent;
+  color: var(--ink);
+}
+.water-scene, .water-tint { display: none; }
+.landing::before {
+  background: radial-gradient(ellipse at 20% 50%, #98A9C41a, transparent 45%);
+}
+header { border-bottom: 0; }
+.nav {
+  height: 70px;
+  margin-top: 12px;
+  padding: 0 clamp(12px, 2vw, 28px);
+  border: 1px solid #98A9C44a;
+  border-radius: 23px;
+  background: linear-gradient(135deg, #53668457, #1E263B76);
+  box-shadow: inset 0 1px 0 #DCE3EF20, 0 12px 35px #11152230;
+  backdrop-filter: blur(20px);
+}
+[data-theme="light"] .nav { background: linear-gradient(135deg, #DCE3EFaa, #98A9C459); }
+.brand, .brand svg, .brand span, .nav-links a, .nav-links a.active,
+.nav-actions, .intro, .intro p, .landing .eyebrow, .scroll-hint, .stage-index, .sphere-caption {
+  color: var(--ink);
+}
+.brand svg, .brand span { color: var(--slate-4) !important; }
+[data-theme="light"] .brand svg, [data-theme="light"] .brand span { color: var(--slate-3) !important; }
+.nav-links a, .intro p, .sphere-caption, .stage-index { color: var(--muted); }
+.nav-links a:hover, .nav-links a.active { color: var(--ink); }
+.nav-actions .small-button {
+  color: var(--ink);
+  border-color: #98A9C457;
+  background: #98A9C41a;
+}
+.hero { min-height: min(850px, calc(100svh - 94px)); }
+.intro {
+  border-color: #98A9C45e;
+  background: linear-gradient(135deg, #53668445, #1E263B80 58%, #303D5966);
+  box-shadow: inset 0 1px 0 #DCE3EF35, 0 22px 60px #11152255;
+}
+[data-theme="light"] .intro {
+  background: linear-gradient(135deg, #DCE3EFb8, #98A9C450);
+  box-shadow: inset 0 1px 0 #DCE3EF, 0 22px 60px #5366843a;
+}
+.intro h1, [data-theme="dark"] .intro h1 { color: var(--ink); }
+.intro h1 em, [data-theme="dark"] .intro h1 em { color: var(--slate-4); }
+[data-theme="light"] .intro h1 em { color: var(--slate-3); }
+.landing .dot { color: var(--slate-4); box-shadow: 0 0 13px #98A9C47a; }
+.landing .eyebrow::after, .scroll-hint { border-color: #98A9C455; }
+.hero-action {
+  color: var(--ink);
+  border-color: #98A9C468;
+  background: linear-gradient(135deg, #98A9C432, #53668428);
+}
+.hero-action b { color: var(--slate-0); background: var(--slate-4); }
+.sphere-wrap::before { background: radial-gradient(ellipse, #98A9C42e, #53668422 43%, transparent 70%); }
+.sphere-orbit { border-color: #98A9C477; box-shadow: 0 0 16px #98A9C41f; }
+.sphere-orbit::after { background: var(--slate-5); box-shadow: 0 0 14px 3px #98A9C4aa; }
+.sphere {
+  border-color: #98A9C488;
+  background: radial-gradient(circle at 25% 18%, #DCE3EF, #98A9C477 13%, transparent 30%),
+    radial-gradient(circle at 72% 78%, #536684, #303D59 42%, #1E263B 76%, #98A9C4);
+  box-shadow: inset -12px -16px 32px #111522a0, 0 0 42px #98A9C42b;
+}
+.sphere-links a {
+  color: #DCE3EF;
+  border-color: #98A9C488;
+  background: linear-gradient(135deg, #536684b8, #1E263Bdb 65%, #303D59d6);
+  box-shadow: inset 0 1px 0 #DCE3EF42, 0 8px 22px #11152270;
+}
+.sphere-links .glass-icon {
+  background: linear-gradient(145deg, #98A9C466, #53668444);
+  border-color: #98A9C466;
+}
+.sphere-links small { color: #DCE3EF; }
+.sphere-links a:hover, .sphere-links a:focus-visible {
+  background: linear-gradient(135deg, #536684, #303D59);
+  box-shadow: 0 0 22px #98A9C455;
+}
+.gallery, .about, .contact {
+  border: 1px solid #98A9C44d;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #53668437, #1E263B75 60%, #303D594d);
+  box-shadow: inset 0 1px 0 #DCE3EF25, 0 20px 50px #11152235;
+  backdrop-filter: blur(18px);
+}
+[data-theme="light"] .gallery, [data-theme="light"] .about, [data-theme="light"] .contact {
+  background: linear-gradient(135deg, #DCE3EFB0, #98A9C44d);
+  box-shadow: inset 0 1px 0 #DCE3EF, 0 20px 50px #53668426;
+}
+.gallery { padding: clamp(18px, 3.3vw, 52px); margin-top: 24px; }
+.about, .contact { margin: 24px 0; }
+.filter[aria-pressed="true"], .editor-actions .primary, .editor-list button[aria-pressed="true"], .cta {
+  color: #DCE3EF;
+  background: #303D59;
+  border-color: #536684;
+}
+.edit-trigger, .small-button, .filter {
+  border-color: #98A9C45c;
+}
+.edit-trigger { background: linear-gradient(145deg, #98A9C433, #53668426); }
+.card-art {
+  background: radial-gradient(ellipse at 25% 10%, #98A9C466, transparent 46%),
+    linear-gradient(145deg, #536684, #303D59 49%, #1E263B);
+  border: 1px solid #98A9C449;
+}
+.editor, #detail {
+  background: var(--paper);
+  border: 1px solid #98A9C466;
+  box-shadow: 0 25px 80px #111522aa;
+}
+.water-credit {
+  position: static;
+  color: var(--muted);
+  font-size: 10px;
+  opacity: 1;
+}
+.foot { flex-wrap: wrap; }
+.landing .eyebrow::after { background: #98A9C47a; }
+.brand svg circle { fill: var(--slate-1); }
+.hero-action:hover { background: #98A9C43d; }
+.gallery { backdrop-filter: none; }
+[data-theme="dark"] .nav-links a { color: var(--slate-4); }
+[data-theme="dark"] .nav-links a.active, [data-theme="dark"] .nav-links a:hover { color: var(--slate-5); }
+@media (max-width: 680px) {
+  .nav { height: 58px; margin-top: 8px; border-radius: 17px; }
+  .hero { min-height: 0; }
+  .gallery, .about, .contact { border-radius: 20px; }
+}
+
   </style>
 </head>
 <body>
+  <div class="ambient-scene" aria-hidden="true"><canvas class="ambient-render"></canvas></div>
   <div class="site-frame">
   <div class="landing" id="home">
-  <div class="water-scene" aria-hidden="true"><canvas class="water-canvas"></canvas><canvas class="water-fallback"></canvas></div>
-  <div class="water-tint" aria-hidden="true"></div>
-  <a class="water-credit" href="https://www.pexels.com/photo/photo-of-water-ripples-933701/" target="_blank" rel="noopener noreferrer">Water photo · Olena Goldman / Pexels</a>
   <header>
     <nav class="shell nav" aria-label="Navigation">
       <a class="brand" href="#home" aria-label="Forma Studio home">
@@ -752,7 +953,8 @@ header { border-bottom-color: #a4d7ef2d; }
       <p><a class="cta" href="https://github.com/iyad-codes" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p>
     </section>
   </main>
-  <footer><div class="shell foot"><span>© FORMA STUDIO</span><span data-ar="معرض تجريبي للتصميم" data-en="Experimental design portfolio">معرض تجريبي للتصميم</span></div></footer>
+  <footer><div class="shell foot"><span>© FORMA STUDIO</span><span data-ar="معرض تجريبي للتصميم" data-en="Experimental design portfolio">معرض تجريبي للتصميم</span>  <a class="water-credit" href="https://www.pexels.com/photo/photo-of-water-ripples-933701/" target="_blank" rel="noopener noreferrer">Water photo · Olena Goldman / Pexels</a>
+</div></footer>
   </div>
   <dialog id="detail" aria-labelledby="detail-title">
     <div class="dialog-art" id="detail-art"></div>
@@ -902,14 +1104,10 @@ header { border-bottom-color: #a4d7ef2d; }
     updateThemeLabel();
     const photoData = 'data:image/jpeg;base64,' + document.querySelector('#water-photo').textContent.trim();
     const landing = document.querySelector('.landing');
-    document.querySelector('.water-scene').style.backgroundImage = 'url("' + photoData + '")';
     const sphere = document.querySelector('.sphere');
-    const canvas = document.querySelector('.water-canvas');
     const motionButton = document.querySelector('#motion');
     let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let gl = null, program = null, ready = false, visible = true, pending = false;
-    const fallbackCanvas = document.querySelector('.water-fallback');
-    let fallbackContext = null, fallbackPhoto = null;
+    let ready = false, visible = true, pending = false;
     let lastFrame = 0, lastRipple = 0, startTime = performance.now(), locations = null;
     const ripples = new Float32Array(12);
     for (let i = 0; i < 4; i++) ripples[i * 3 + 2] = -100;
@@ -926,266 +1124,16 @@ header { border-bottom-color: #a4d7ef2d; }
         requestAnimationFrame(drawWater);
       }
     }
-    function resizeWater() {
-      if (fallbackContext) {
-        const w = fallbackCanvas.clientWidth, h = fallbackCanvas.clientHeight;
-        if (!w || !h) return;
-        const ratio = Math.min(devicePixelRatio || 1, 1, 1200 / w);
-        fallbackCanvas.width = Math.round(w * ratio);
-        fallbackCanvas.height = Math.round(h * ratio);
-        scheduleDraw();
-        return;
-      }
-      if (!gl) return;
-      const w = canvas.clientWidth, h = canvas.clientHeight;
-      if (!w || !h) return;
-      const ratio = Math.min(devicePixelRatio || 1, 1.25, 1600 / w);
-      canvas.width = Math.round(w * ratio);
-      canvas.height = Math.round(h * ratio);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      scheduleDraw();
-    }
-    function initFallback() {
-      if (fallbackContext) return;
-      fallbackContext = fallbackCanvas.getContext('2d', { alpha: false });
-      if (!fallbackContext) return;
-      fallbackPhoto = new Image();
-      fallbackPhoto.onload = () => {
-        ready = true; resizeWater(); scheduleDraw();
-      };
-      fallbackPhoto.src = photoData;
-    }
-    function drawFallback(t) {
-      const ctx = fallbackContext, image = fallbackPhoto;
-      const w = fallbackCanvas.width, h = fallbackCanvas.height;
-      const aspect = w / h, imageAspect = image.naturalWidth / image.naturalHeight;
-      const zoom = 1.065;
-      const sw = Math.min(image.naturalWidth, image.naturalHeight * aspect) / zoom;
-      const sh = sw / aspect;
-      const left = (image.naturalWidth - sw) / 2, top = (image.naturalHeight - sh) / 2;
-      const strips = 48;
-      for (let i = 0; i < strips; i++) {
-        const v = i / strips;
-        const drift = Math.sin(v * 23 + t * 1.15) + .45 * Math.sin(v * 47 - t * .85);
-        const dx = drift * sw * .006;
-        const dy = Math.sin(v * 18 - t * .9) * sh * .003;
-        const sy = Math.max(0, Math.min(image.naturalHeight - sh / strips - 2, top + v * sh + dy));
-        ctx.drawImage(image, left + dx, sy, sw, sh / strips + 1, 0, v * h, w, h / strips + 1);
-      }
-      for (let i = 0; i < 4; i++) {
-        const age = t - ripples[i * 3 + 2];
-        if (age < 0 || age > 1.6) continue;
-        const x = ripples[i * 3] * w, y = (1 - ripples[i * 3 + 1]) * h;
-        for (let ring = 0; ring < 3; ring++) {
-          const radius = age * h * .22 - ring * h * .018;
-          if (radius <= 0) continue;
-          ctx.beginPath();
-          ctx.ellipse(x, y, radius, radius * .8, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(220,250,255,' + (1 - age / 1.6) * .22 + ')';
-          ctx.lineWidth = 1.5; ctx.stroke();
-        }
-      }
-      fallbackCanvas.classList.add('ready');
-    }
-    function initWater() {
-      try {
-        gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
-        if (!gl) { initFallback(); return; }
-        const vertex = `
-          attribute vec2 a_position;
-          varying vec2 v_uv;
-          void main() {
-            v_uv = a_position * 0.5 + 0.5;
-            gl_Position = vec4(a_position, 0.0, 1.0);
-          }`;
-        const fragment = `
-          precision mediump float;
-          varying vec2 v_uv;
-          uniform sampler2D u_photo;
-          uniform float u_time;
-          uniform float u_aspect;
-          uniform vec3 u_ripples[4];
-          void main() {
-            vec2 uv = v_uv;
-            vec2 p = vec2(uv.x * u_aspect, uv.y);
-            float t = u_time;
-            vec2 shift = vec2(
-              sin(p.y * 19.0 + t * 0.65 + sin(p.x * 9.0)) +
-                0.45 * sin(p.y * 37.0 - p.x * 13.0 + t * 0.9),
-              cos(p.x * 16.0 - t * 0.55 + sin(p.y * 11.0)) +
-                0.4 * cos(p.y * 32.0 + p.x * 21.0 + t * 0.7)
-            ) * 0.008;
-            for (int i = 0; i < 4; i++) {
-              float age = t - u_ripples[i].z;
-              vec2 d = (uv - u_ripples[i].xy) * vec2(u_aspect, 1.0);
-              float dist = length(d);
-              float edge = dist - age * 0.22;
-              float wave = sin(edge * 145.0) * exp(-abs(edge) * 30.0);
-              float life = step(0.0, age) * exp(-max(age, 0.0) * 1.9);
-              shift += d / max(dist, 0.001) * wave * life * 0.035;
-            }
-            vec2 cover = vec2(min(1.0, u_aspect / 1.77778), min(1.0, 1.77778 / u_aspect));
-            vec2 sampleUV = (uv - 0.5) * cover + 0.5 + shift;
-            gl_FragColor = texture2D(u_photo, clamp(sampleUV, 0.001, 0.999));
-          }`;
-        function compile(type, source) {
-          const shader = gl.createShader(type);
-          gl.shaderSource(shader, source); gl.compileShader(shader);
-          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-            gl.deleteShader(shader); throw new Error('Water shader unavailable');
-          }
-          return shader;
-        }
-        program = gl.createProgram();
-        gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
-        gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
-        gl.linkProgram(program);
-        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { initFallback(); return; }
-        gl.useProgram(program);
-        const buffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
-        const position = gl.getAttribLocation(program, 'a_position');
-        gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-        locations = {
-          time: gl.getUniformLocation(program, 'u_time'),
-          aspect: gl.getUniformLocation(program, 'u_aspect'),
-          ripples: gl.getUniformLocation(program, 'u_ripples[0]')
-        };
-        const photo = new Image();
-        photo.onload = () => {
-          try {
-            const texture = gl.createTexture();
-            gl.bindTexture(gl.TEXTURE_2D, texture);
-            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, photo);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-            if (gl.getError() !== gl.NO_ERROR) { initFallback(); return; }
-            ready = true; resizeWater(); scheduleDraw();
-          } catch (_) { initFallback(); }
-        };
-        photo.onerror = initFallback;
-        photo.src = photoData;
-      } catch (_) { initFallback(); }
-    }
-    function createOrbRenderer() {
-      const surface = document.querySelector('.orb-render');
-      try {
-        const gpu = surface.getContext('webgl', {
-          alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: 'low-power'
-        });
-        if (!gpu) return () => {};
-        const vertex = 'attribute vec2 a; varying vec2 uv; void main(){ uv=a*.5+.5; gl_Position=vec4(a,0.,1.); }';
-        const fragment = [
-          'precision mediump float;',
-          'varying vec2 uv;',
-          'uniform sampler2D photo;',
-          'uniform float clock;',
-          'uniform vec2 mouse;',
-          'void main(){',
-          ' vec2 p=uv*2.-1.; float r=dot(p,p);',
-          ' if(r>1.){ gl_FragColor=vec4(0.); return; }',
-          ' float z=sqrt(max(0.,1.-r));',
-          ' float t=clock*.45;',
-          ' vec2 ripple=vec2(sin(p.y*17.+t+sin(p.x*8.)),cos(p.x*15.-t+sin(p.y*10.)));',
-          ' vec3 n=normalize(vec3(p+ripple*.012,z));',
-          ' vec3 eye=normalize(vec3(mouse*.13,1.));',
-          ' vec3 refr=refract(-eye,n,.72);',
-          ' vec2 sampleUV=vec2(.5)+refr.xy*.34+n.xy*.16;',
-          ' sampleUV+=vec2(sin(t*.7),cos(t*.6))*.008;',
-          ' vec3 water=texture2D(photo,clamp(sampleUV,.01,.99)).rgb;',
-          ' vec3 base=mix(vec3(.018,.075,.15),water*vec3(.74,1.02,1.21),.83);',
-          ' vec3 reflected=reflect(-eye,n);',
-          ' float fres=pow(1.-clamp(dot(n,eye),0.,1.),3.2);',
-          ' float sky=smoothstep(-.65,.8,reflected.y);',
-          ' vec3 env=mix(vec3(.045,.11,.24),vec3(.46,.81,.96),sky);',
-          ' float horizon=exp(-abs(reflected.y-.08)*13.);',
-          ' env+=vec3(.32,.53,.65)*horizon;',
-          ' vec3 col=mix(base,env,.14+fres*.76);',
-          ' float key=pow(max(dot(n,normalize(vec3(-.52,.72,1.))),0.),90.);',
-          ' float bloom=pow(max(dot(n,normalize(vec3(-.52,.72,1.))),0.),13.);',
-          ' float band=(n.x*.54+n.y*.82-.58)*24.;',
-          ' float strip=exp(-band*band)*smoothstep(.18,.7,z);',
-          ' col+=vec3(.78,.94,1.)*(key*1.3+bloom*.13+strip*.24);',
-          ' float rim=pow(1.-z,8.);',
-          ' col+=vec3(.32,.7,1.)*rim*.55;',
-          ' float alpha=1.-smoothstep(.985,1.,r);',
-          ' gl_FragColor=vec4(col,alpha);',
-          '}'
-        ].join('\n');
-        function shader(type, source) {
-          const s = gpu.createShader(type);
-          gpu.shaderSource(s, source); gpu.compileShader(s);
-          if (!gpu.getShaderParameter(s, gpu.COMPILE_STATUS)) throw new Error('Shader unavailable');
-          return s;
-        }
-        const program = gpu.createProgram();
-        gpu.attachShader(program, shader(gpu.VERTEX_SHADER, vertex));
-        gpu.attachShader(program, shader(gpu.FRAGMENT_SHADER, fragment));
-        gpu.linkProgram(program);
-        if (!gpu.getProgramParameter(program, gpu.LINK_STATUS)) return () => {};
-        gpu.useProgram(program);
-        const buffer = gpu.createBuffer();
-        gpu.bindBuffer(gpu.ARRAY_BUFFER, buffer);
-        gpu.bufferData(gpu.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gpu.STATIC_DRAW);
-        const a = gpu.getAttribLocation(program, 'a');
-        gpu.enableVertexAttribArray(a); gpu.vertexAttribPointer(a, 2, gpu.FLOAT, false, 0, 0);
-        const clock = gpu.getUniformLocation(program, 'clock'), mouse = gpu.getUniformLocation(program, 'mouse');
-        let loaded = false;
-        const image = new Image();
-        image.onload = () => {
-          try {
-            const texture = gpu.createTexture();
-            gpu.bindTexture(gpu.TEXTURE_2D, texture);
-            gpu.pixelStorei(gpu.UNPACK_FLIP_Y_WEBGL, true);
-            gpu.texImage2D(gpu.TEXTURE_2D, 0, gpu.RGB, gpu.RGB, gpu.UNSIGNED_BYTE, image);
-            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_WRAP_S, gpu.CLAMP_TO_EDGE);
-            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_WRAP_T, gpu.CLAMP_TO_EDGE);
-            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_MIN_FILTER, gpu.LINEAR);
-            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_MAG_FILTER, gpu.LINEAR);
-            loaded = gpu.getError() === gpu.NO_ERROR;
-            if (loaded) scheduleDraw();
-          } catch (_) {}
-        };
-        image.src = photoData;
-        return (time, x, y) => {
-          if (!loaded || gpu.isContextLost()) return;
-          const size = Math.min(560, Math.round(surface.clientWidth * Math.min(devicePixelRatio || 1, 1.25)));
-          if (!size) return;
-          if (surface.width !== size || surface.height !== size) {
-            surface.width = size; surface.height = size; gpu.viewport(0, 0, size, size);
-          }
-          gpu.useProgram(program);
-          gpu.uniform1f(clock, time); gpu.uniform2f(mouse, x, -y);
-          gpu.drawArrays(gpu.TRIANGLES, 0, 6);
-          surface.classList.add('ready');
-        };
-      } catch (_) { return () => {}; }
-    }
-
+    function resizeWater() { scheduleDraw(); }
+    function initWater() { ready = true; scheduleDraw(); }
     function drawWater(now) {
       pending = false;
       if (!ready || !visible || document.hidden) return;
       if (moving && now - lastFrame < 40) { scheduleDraw(); return; }
       lastFrame = now;
-      const elapsed = (now - startTime) / 1000;
       updateOrbit(now);
       orbX += (orbTargetX - orbX) * .08; orbY += (orbTargetY - orbY) * .08;
-      orbRender(moving ? elapsed : 0, orbX, orbY);
-      if (fallbackContext) {
-        drawFallback(moving ? elapsed : 0);
-        if (moving) scheduleDraw();
-        return;
-      }
-      gl.useProgram(program);
-      gl.uniform1f(locations.time, moving ? elapsed : 0);
-      gl.uniform1f(locations.aspect, canvas.width / canvas.height);
-      gl.uniform3fv(locations.ripples, ripples);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-      canvas.classList.add('ready');
+      orbRender(moving ? (now - startTime) / 1000 : 0, orbX, orbY);
       if (moving) scheduleDraw();
     }
     function addRipple(event) {
@@ -1282,10 +1230,102 @@ header { border-bottom-color: #a4d7ef2d; }
     });
     addEventListener('resize', resizeWater, { passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleDraw(); });
-    canvas.addEventListener('webglcontextlost', event => {
-      event.preventDefault(); ready = false; canvas.classList.remove('ready'); initFallback();
-    });
     let orbX = 0, orbY = 0, orbTargetX = 0, orbTargetY = 0;
+    function createOrbRenderer() {
+      const surface = document.querySelector('.orb-render');
+      try {
+        const gpu = surface.getContext('webgl', {
+          alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: 'low-power'
+        });
+        if (!gpu) return () => {};
+        const vertex = 'attribute vec2 a; varying vec2 uv; void main(){ uv=a*.5+.5; gl_Position=vec4(a,0.,1.); }';
+        const fragment = [
+          'precision mediump float;',
+          'varying vec2 uv;',
+          'uniform sampler2D photo;',
+          'uniform float clock;',
+          'uniform vec2 mouse;',
+          'void main(){',
+          ' vec2 p=uv*2.-1.; float r=dot(p,p);',
+          ' if(r>1.){ gl_FragColor=vec4(0.); return; }',
+          ' float z=sqrt(max(0.,1.-r));',
+          ' float t=clock*.45;',
+          ' vec2 ripple=vec2(sin(p.y*17.+t+sin(p.x*8.)),cos(p.x*15.-t+sin(p.y*10.)));',
+          ' vec3 n=normalize(vec3(p+ripple*.012,z));',
+          ' vec3 eye=normalize(vec3(mouse*.13,1.));',
+          ' vec3 refr=refract(-eye,n,.72);',
+          ' vec2 sampleUV=vec2(.5)+refr.xy*.34+n.xy*.16;',
+          ' sampleUV+=vec2(sin(t*.7),cos(t*.6))*.008;',
+          ' vec3 water=texture2D(photo,clamp(sampleUV,.01,.99)).rgb;',
+          ' vec3 base=mix(vec3(.018,.075,.15),mix(vec3(.1176,.149,.2314),vec3(.5961,.6627,.7686),dot(water,vec3(.2126,.7152,.0722))),.83);',
+          ' vec3 reflected=reflect(-eye,n);',
+          ' float fres=pow(1.-clamp(dot(n,eye),0.,1.),3.2);',
+          ' float sky=smoothstep(-.65,.8,reflected.y);',
+          ' vec3 env=mix(vec3(.0667,.0824,.1333),vec3(.5961,.6627,.7686),sky);',
+          ' float horizon=exp(-abs(reflected.y-.08)*13.);',
+          ' env+=vec3(.3255,.4,.5176)*horizon;',
+          ' vec3 col=mix(base,env,.14+fres*.76);',
+          ' float key=pow(max(dot(n,normalize(vec3(-.52,.72,1.))),0.),90.);',
+          ' float bloom=pow(max(dot(n,normalize(vec3(-.52,.72,1.))),0.),13.);',
+          ' float band=(n.x*.54+n.y*.82-.58)*24.;',
+          ' float strip=exp(-band*band)*smoothstep(.18,.7,z);',
+          ' col+=vec3(.8627,.8902,.9373)*(key*1.3+bloom*.13+strip*.24);',
+          ' float rim=pow(1.-z,8.);',
+          ' col+=vec3(.5961,.6627,.7686)*rim*.55;',
+          ' float alpha=1.-smoothstep(.985,1.,r);',
+          ' gl_FragColor=vec4(col,alpha);',
+          '}'
+        ].join('\n');
+        function shader(type, source) {
+          const s = gpu.createShader(type);
+          gpu.shaderSource(s, source); gpu.compileShader(s);
+          if (!gpu.getShaderParameter(s, gpu.COMPILE_STATUS)) throw new Error('Shader unavailable');
+          return s;
+        }
+        const program = gpu.createProgram();
+        gpu.attachShader(program, shader(gpu.VERTEX_SHADER, vertex));
+        gpu.attachShader(program, shader(gpu.FRAGMENT_SHADER, fragment));
+        gpu.linkProgram(program);
+        if (!gpu.getProgramParameter(program, gpu.LINK_STATUS)) return () => {};
+        gpu.useProgram(program);
+        const buffer = gpu.createBuffer();
+        gpu.bindBuffer(gpu.ARRAY_BUFFER, buffer);
+        gpu.bufferData(gpu.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gpu.STATIC_DRAW);
+        const a = gpu.getAttribLocation(program, 'a');
+        gpu.enableVertexAttribArray(a); gpu.vertexAttribPointer(a, 2, gpu.FLOAT, false, 0, 0);
+        const clock = gpu.getUniformLocation(program, 'clock'), mouse = gpu.getUniformLocation(program, 'mouse');
+        let loaded = false;
+        const image = new Image();
+        image.onload = () => {
+          try {
+            const texture = gpu.createTexture();
+            gpu.bindTexture(gpu.TEXTURE_2D, texture);
+            gpu.pixelStorei(gpu.UNPACK_FLIP_Y_WEBGL, true);
+            gpu.texImage2D(gpu.TEXTURE_2D, 0, gpu.RGB, gpu.RGB, gpu.UNSIGNED_BYTE, image);
+            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_WRAP_S, gpu.CLAMP_TO_EDGE);
+            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_WRAP_T, gpu.CLAMP_TO_EDGE);
+            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_MIN_FILTER, gpu.LINEAR);
+            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_MAG_FILTER, gpu.LINEAR);
+            loaded = gpu.getError() === gpu.NO_ERROR;
+            if (loaded) scheduleDraw();
+          } catch (_) {}
+        };
+        image.src = photoData;
+        return (time, x, y) => {
+          if (!loaded || gpu.isContextLost()) return;
+          const size = Math.min(560, Math.round(surface.clientWidth * Math.min(devicePixelRatio || 1, 1.25)));
+          if (!size) return;
+          if (surface.width !== size || surface.height !== size) {
+            surface.width = size; surface.height = size; gpu.viewport(0, 0, size, size);
+          }
+          gpu.useProgram(program);
+          gpu.uniform1f(clock, time); gpu.uniform2f(mouse, x, -y);
+          gpu.drawArrays(gpu.TRIANGLES, 0, 6);
+          surface.classList.add('ready');
+        };
+      } catch (_) { return () => {}; }
+    }
+
     const orbRender = createOrbRenderer();
     const orbitLinks = Array.from(document.querySelectorAll('.sphere-links a'));
     let orbitPhase = .18, orbitLast = 0, orbitHover = false, orbitFocus = false;
@@ -1494,6 +1534,8 @@ header { border-bottom-color: #a4d7ef2d; }
         const el = clone.querySelector(selector); if (el) el.innerHTML = '';
       });
       clone.querySelectorAll('.water-scene, .sphere, .sphere-links a, h1, h2').forEach(el => el.removeAttribute('style'));
+      clone.querySelector('.ambient-scene').classList.remove('gpu-ready');
+      clone.querySelector('.ambient-scene').removeAttribute('style');
       clone.querySelectorAll('canvas').forEach(el => el.classList.remove('ready'));
       clone.classList.remove('still', 'reveal-ready');
       const blob = new Blob(['<!doctype html>\n', clone.outerHTML], { type: 'text/html;charset=utf-8' });
@@ -1509,6 +1551,152 @@ header { border-bottom-color: #a4d7ef2d; }
       }
       document.querySelector('#edit-gallery').disabled = false;
     })();
+
+  </script>
+  <script>
+  (() => {
+    const scene = document.querySelector('.ambient-scene');
+    const canvas = document.querySelector('.ambient-render');
+    const root = document.documentElement;
+    let gl, program, uniforms, ready = false, queued = false, last = 0, paint = 0;
+    let phase = 0, scroll = 0, targetScroll = 0, age = 100;
+    const pointer = { x: .5, y: .55, tx: .5, ty: .55 };
+    const click = { x: .5, y: .5 };
+    const isMoving = () => !root.classList.contains('still');
+    function wake() {
+      if (!queued && !document.hidden) { queued = true; requestAnimationFrame(frame); }
+    }
+    function resize() {
+      if (ready) {
+        const w = innerWidth, h = innerHeight;
+        const ratio = Math.min(devicePixelRatio || 1, 1, 1100 / w, 850 / h);
+        canvas.width = Math.max(1, Math.round(w * ratio));
+        canvas.height = Math.max(1, Math.round(h * ratio));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      wake();
+    }
+    function frame(now) {
+      queued = false;
+      if (document.hidden) { last = 0; return; }
+      const moving = isMoving();
+      if (moving && now - paint < 33) { wake(); return; }
+      const dt = last ? Math.min((now - last) / 1000, .08) : 0;
+      last = now; paint = now;
+      if (moving) {
+        phase += dt; age += dt;
+        pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 5);
+        pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 5);
+        scroll += (targetScroll - scroll) * Math.min(1, dt * 4);
+      }
+      scene.style.setProperty('--ambient-scroll-y', (-scroll * 9) + 'px');
+      scene.style.setProperty('--ambient-x', (pointer.x * 100) + '%');
+      scene.style.setProperty('--ambient-y', ((1 - pointer.y) * 100) + '%');
+      if (ready) {
+        gl.useProgram(program);
+        gl.uniform1f(uniforms.time, phase);
+        gl.uniform1f(uniforms.scroll, scroll);
+        gl.uniform1f(uniforms.aspect, canvas.width / canvas.height);
+        gl.uniform1f(uniforms.dark, root.dataset.theme === 'dark' ? 1 : 0);
+        gl.uniform2f(uniforms.pointer, pointer.x, pointer.y);
+        gl.uniform2f(uniforms.click, click.x, click.y);
+        gl.uniform1f(uniforms.age, age);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+      if (moving) wake();
+      else last = 0;
+    }
+    function initialize() {
+      try {
+        gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+        if (!gl) return;
+        const vertex = 'attribute vec2 a; varying vec2 uv; void main(){uv=a*.5+.5; gl_Position=vec4(a,0.,1.);}';
+        const fragment = [
+          'precision mediump float; varying vec2 uv;',
+          'uniform float u_time, u_scroll, u_aspect, u_dark, u_age;',
+          'uniform vec2 u_pointer, u_click;',
+          'void main(){',
+          ' vec3 c0=vec3(.0667,.0824,.1333), c1=vec3(.1176,.1490,.2314);',
+          ' vec3 c2=vec3(.1882,.2392,.3490), c3=vec3(.3255,.4000,.5176);',
+          ' vec3 c4=vec3(.5961,.6627,.7686), c5=vec3(.8627,.8902,.9373);',
+          ' vec2 aspect=vec2(u_aspect,1.); vec2 p=(uv-.5)*aspect;',
+          ' vec2 m=(u_pointer-.5)*aspect; vec2 d=p-m;',
+          ' float influence=exp(-dot(d,d)*4.); p+=d*influence*.24;',
+          ' float t=u_time*.15, s=u_scroll*.55;',
+          ' p.x+=.10*sin(p.y*3.+t+s); p.y+=.07*cos(p.x*2.5-t);',
+          ' float wa=2.7*p.y+.8*p.x-t, wb=2.1*p.x-1.4*p.y+t;',
+          ' float a=2.5*p.x+1.3*p.y+.75*sin(wa)+s;',
+          ' float b=3.8*p.y-1.1*p.x+1.05*sin(wb)+s*.8;',
+          ' float h=.62*sin(a)+.38*sin(b);',
+          ' vec2 da=vec2(2.5+.60*cos(wa),1.3+2.025*cos(wa));',
+          ' vec2 db=vec2(-1.1+2.205*cos(wb),3.8-1.47*cos(wb));',
+          ' vec2 slope=.62*cos(a)*da+.38*cos(b)*db;',
+          ' vec2 cd=(uv-u_click)*aspect; float dist=length(cd);',
+          ' float edge=dist-u_age*.25;',
+          ' float pulse=sin(edge*95.)*exp(-abs(edge)*20.)*exp(-u_age*1.8);',
+          ' slope+=cd/max(dist,.001)*pulse*2.;',
+          ' vec3 n=normalize(vec3(-slope*.38,1.));',
+          ' float fres=pow(1.-clamp(n.z,0.,1.),2.);',
+          ' float spec=pow(max(dot(n,normalize(vec3(-.55,.72,1.))),0.),32.);',
+          ' float soft=pow(max(dot(n,normalize(vec3(.25,.55,1.))),0.),8.);',
+          ' float band=exp(-abs(h-.34)*6.); float rim=exp(-abs(h-.34)*48.);',
+          ' float rim2=exp(-abs(h+.57)*32.);',
+          ' vec3 dark=mix(c0,c1,.62+.25*h);',
+          ' dark=mix(dark,c2,smoothstep(-.8,.8,h)*.72);',
+          ' dark=mix(dark,c3,clamp(soft*.27+fres*.35+band*.19,0.,1.));',
+          ' dark+=c4*(rim*.17+rim2*.08+spec*.16)+c5*spec*.075;',
+          ' dark+=c4*influence*.035;',
+          ' vec3 light=mix(c5,c4,.18+smoothstep(-.8,.8,h)*.48);',
+          ' light=mix(light,c3,clamp(fres*.17+band*.10,0.,1.));',
+          ' light+=c5*(rim*.12+spec*.12);',
+          ' vec3 col=mix(light,dark,u_dark);',
+          ' col*=1.-.10*dot(uv-.5,uv-.5); gl_FragColor=vec4(col,1.);',
+          '}'
+        ].join('\n');
+        function compile(type, source) {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, source); gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error('Unavailable');
+          return shader;
+        }
+        program = gl.createProgram();
+        gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
+        gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+        gl.useProgram(program);
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(program, 'a');
+        gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        uniforms = Object.fromEntries(['time','scroll','aspect','dark','pointer','click','age'].map(
+          key => [key, gl.getUniformLocation(program, 'u_' + key)]
+        ));
+        ready = true; scene.classList.add('gpu-ready'); resize();
+      } catch (_) { ready = false; scene.classList.remove('gpu-ready'); }
+    }
+    addEventListener('pointermove', event => {
+      if (!isMoving() || event.pointerType === 'touch') return;
+      pointer.tx = event.clientX / innerWidth; pointer.ty = 1 - event.clientY / innerHeight; wake();
+    }, { passive: true });
+    addEventListener('pointerdown', event => {
+      if (!isMoving()) return;
+      click.x = event.clientX / innerWidth; click.y = 1 - event.clientY / innerHeight;
+      pointer.tx = click.x; pointer.ty = click.y; age = 0; wake();
+    }, { passive: true });
+    addEventListener('scroll', () => {
+      if (isMoving()) { targetScroll = Math.min(8, scrollY / Math.max(innerHeight, 1)); wake(); }
+    }, { passive: true });
+    addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', () => { last = 0; if (!document.hidden) wake(); });
+    document.querySelector('#theme').addEventListener('click', wake);
+    document.querySelector('#motion').addEventListener('click', wake);
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault(); ready = false; scene.classList.remove('gpu-ready');
+    });
+    initialize(); wake();
+  })();
 
   </script>
 </body>
