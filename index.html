@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f3ed">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('forma-theme');
+      document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (_) { document.documentElement.dataset.theme = 'light'; }
+  </script>
   <title>Forma Studio — معرض التصاميم الذكية</title>
   <style>
     :root {
@@ -179,11 +186,127 @@
       .round-link svg { animation: none; }
     }
   </style>
+  <style>
+    :root {
+      --water-a: #67cbd3;
+      --water-b: #8171e2;
+      --water-c: #a486e9;
+      --water-line: #f0e4ff;
+      --surface: #fbf9f5;
+      --heading: #352165;
+    }
+    .landing { isolation: isolate; }
+    .water-band {
+      position: absolute;
+      inset: auto 0 -46px;
+      height: 58%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+      transform: translateY(var(--water-scroll, 0px));
+    }
+    .water-band svg { width: 120%; height: 100%; margin-left: -10%; overflow: visible; }
+    .water-a { fill: url(#waterGradient); opacity: .64; }
+    .water-b { fill: var(--water-c); opacity: .48; }
+    .water-highlight { stroke: var(--water-line); stroke-width: 2; fill: none; opacity: .7; }
+    .wave-drift { animation: drift 12s ease-in-out infinite alternate; }
+    .wave-back { animation: drift 17s ease-in-out infinite alternate-reverse; }
+    @keyframes drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
+    .round-link {
+      background: transparent;
+      color: #43248e;
+      border: 1px solid #6c4bb270;
+      box-shadow: 0 5px 20px #6743a323;
+      isolation: isolate;
+    }
+    .round-link::before, .travel-orb {
+      background: radial-gradient(circle at 29% 24%, #fff 0%, #d9f9ff 8%, transparent 23%),
+        radial-gradient(circle at 70% 78%, #7650de 0%, #5864df 32%, #68c9e3 61%, #c6b6ff 85%, #eee8ff 100%);
+      box-shadow: inset -5px -6px 13px #5033a85c, 0 5px 17px #5732ae55;
+      border-radius: 50%;
+    }
+    .round-link::before { content: ''; position: absolute; inset: 18%; z-index: -1; }
+    .round-link b { position: relative; color: #fff; text-shadow: 0 1px 5px #3d2991; }
+    .still .intro, .still .hero-art { animation: none; }
+    .travel-orb { position: fixed; width: 48px; height: 48px; pointer-events: none; z-index: 20; }
+    .theme-button { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
+    .theme-button svg { width: 19px; height: 19px; }
+    .theme-button .sun, [data-theme="dark"] .theme-button .moon { display: none; }
+    [data-theme="dark"] .theme-button .sun { display: block; }
+    .intro h1 { transform: translate3d(var(--heading-x, 0px), var(--heading-y, 0px), 0); }
+    .section-heading h2, .about h2 {
+      color: var(--heading);
+      transform: translate3d(var(--heading-x, 0px), calc(var(--heading-y, 0px) + var(--reveal-y, 0px)), 0);
+    }
+    .reveal-ready [data-reveal] { opacity: 0; transition: opacity .65s ease, translate .65s ease; translate: 0 20px; }
+    .reveal-ready [data-reveal].is-visible, .still [data-reveal] { opacity: 1; translate: 0 0; }
+    .gallery { position: relative; scroll-margin-top: 24px; }
+    .gallery::before {
+      content: '';
+      display: block;
+      height: 3px;
+      margin-bottom: 22px;
+      border-radius: 100%;
+      background: linear-gradient(90deg, transparent, var(--water-a), var(--water-b), transparent);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #17192b;
+      --surface: #17192b;
+      --ink: #f1eaff;
+      --muted: #c0b9d3;
+      --line: #39374f;
+      --purple: #b399ff;
+      --heading: #eee0ff;
+      --water-a: #1c849b;
+      --water-b: #5449b3;
+      --water-c: #6950ae;
+      --water-line: #8ec9ef;
+    }
+    [data-theme="dark"] body { background: #111121; }
+    [data-theme="dark"] .site-frame { background: var(--surface); }
+    [data-theme="dark"] .landing {
+      background: radial-gradient(ellipse at 23% 37%, #453779 0%, transparent 43%),
+        linear-gradient(180deg, #211936 0%, #24294a 63%, #1d2137 88%, #17192b 100%);
+    }
+    [data-theme="dark"] .brand, [data-theme="dark"] .brand svg,
+    [data-theme="dark"] .brand span, [data-theme="dark"] .nav-links a,
+    [data-theme="dark"] .nav-actions, [data-theme="dark"] .nav-links a.active,
+    [data-theme="dark"] .intro, [data-theme="dark"] .intro p,
+    [data-theme="dark"] .hero-note, [data-theme="dark"] .scroll-hint { color: #e4d7ff; }
+    [data-theme="dark"] .intro .eyebrow, [data-theme="dark"] h1 em { color: #c0a8ff; }
+    [data-theme="dark"] .small-button { border-color: #9d86d366; }
+    [data-theme="dark"] .round-link { color: #e1d0ff; border-color: #ad91ec80; }
+    [data-theme="dark"] .art-tag { background: #342c58b0; color: #e8dfff; border-color: #b39aff55; }
+    [data-theme="dark"] .cta { background: #6d4dd1; color: white; }
+    [data-theme="dark"] .filter[aria-pressed="true"] { background: #7657d2; border-color: #7657d2; }
+    @media (prefers-reduced-motion: reduce) {
+      .wave-drift, .wave-back { animation: none; }
+      .reveal-ready [data-reveal] { opacity: 1; translate: 0 0; }
+    }
+  </style>
 </head>
 <body>
   <div class="site-frame">
   <div class="landing" id="home">
   <div class="pointer-glow" aria-hidden="true"></div>
+  <div class="water-band" aria-hidden="true">
+    <svg viewBox="0 0 1440 420" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="waterGradient" x1="0" y1="0" x2="1" y2=".3">
+          <stop stop-color="var(--water-a)"/><stop offset="1" stop-color="var(--water-b)"/>
+        </linearGradient>
+      </defs>
+      <g class="wave-back">
+        <path class="water-a" d="M-100 125 C130 20 300 205 530 120 S890 35 1100 105 S1390 170 1540 75 L1540 450 H-100Z"/>
+        <path class="water-highlight" d="M-100 125 C130 20 300 205 530 120 S890 35 1100 105 S1390 170 1540 75"/>
+      </g>
+      <g class="wave-drift">
+        <path class="water-b" d="M-100 215 C140 320 320 115 570 200 S920 310 1130 205 S1400 135 1540 195 L1540 450 H-100Z"/>
+        <path class="water-highlight" d="M-100 215 C140 320 320 115 570 200 S920 310 1130 205 S1400 135 1540 195"/>
+      </g>
+    </svg>
+  </div>
   <header>
     <nav class="shell nav" aria-label="Navigation">
       <a class="brand" href="#home" aria-label="Forma Studio home">
@@ -196,6 +319,10 @@
         <a href="#about" data-ar="عن الاستوديو" data-en="About">عن الاستوديو</a>
       </div>
       <div class="nav-actions">
+        <button class="small-button theme-button" id="theme" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.3A8.5 8.5 0 0 1 8.7 4a8.5 8.5 0 1 0 11.3 11.3Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>
+        </button>
         <button class="small-button motion" id="motion" aria-label="إيقاف الحركة" title="إيقاف الحركة">Ⅱ</button>
         <button class="small-button" id="language" aria-label="Switch to English">EN</button>
       </div>
@@ -225,14 +352,14 @@
   <main class="shell">
     <section id="work" class="gallery" aria-labelledby="work-title">
       <div class="section-heading">
-        <div><div class="eyebrow"><i class="dot"></i> SELECTED WORK</div><h2 id="work-title" data-ar="الأعمال المختارة" data-en="Selected work">الأعمال المختارة</h2></div>
+        <div><div class="eyebrow"><i class="dot"></i> SELECTED WORK</div><h2 id="work-title" tabindex="-1" data-reveal data-ar="الأعمال المختارة" data-en="Selected work">الأعمال المختارة</h2></div>
         <span class="count" id="count">06 / 06</span>
       </div>
       <div class="filters" id="filters" aria-label="Project categories"></div>
       <div class="grid" id="grid"></div>
     </section>
     <section id="about" class="about">
-      <div><div class="eyebrow"><i class="dot"></i> ABOUT FORMA</div><h2 data-ar="عن الاستوديو" data-en="About the studio">عن الاستوديو</h2><p data-ar="فورما استوديو مفاهيمي يجمع التصميم الهندسي والتجريب الرقمي بمساعدة الذكاء الاصطناعي. جميع المشاريع المعروضة نماذج إبداعية أصلية." data-en="Forma is a conceptual studio combining geometric design and digital experimentation with AI assistance. The projects shown are original creative studies.">فورما استوديو مفاهيمي يجمع التصميم الهندسي والتجريب الرقمي بمساعدة الذكاء الاصطناعي. جميع المشاريع المعروضة نماذج إبداعية أصلية.</p></div>
+      <div><div class="eyebrow"><i class="dot"></i> ABOUT FORMA</div><h2 data-reveal data-ar="عن الاستوديو" data-en="About the studio">عن الاستوديو</h2><p data-ar="فورما استوديو مفاهيمي يجمع التصميم الهندسي والتجريب الرقمي بمساعدة الذكاء الاصطناعي. جميع المشاريع المعروضة نماذج إبداعية أصلية." data-en="Forma is a conceptual studio combining geometric design and digital experimentation with AI assistance. The projects shown are original creative studies.">فورما استوديو مفاهيمي يجمع التصميم الهندسي والتجريب الرقمي بمساعدة الذكاء الاصطناعي. جميع المشاريع المعروضة نماذج إبداعية أصلية.</p></div>
       <a class="cta" href="https://github.com/iyad-codes" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </section>
   </main>
@@ -256,7 +383,7 @@
       { name:'Forma Mono', type:'art', ar:'دراسة أحرف هندسية تتداخل فيها الكتل والظلال اللونية.', en:'A geometric letter study with overlapping forms and tonal shadows.', art:`<defs><linearGradient id="monoBg" x2="1" y2="1"><stop stop-color="#e6b5d9"/><stop offset="1" stop-color="#bf83b8"/></linearGradient></defs><rect width="480" height="320" fill="url(#monoBg)"/><path d="M150 65h170v40H195v38h101v40H195v72h-45Z" fill="#623458"/><path d="M164 53h170v40H209v38h101v40H209v72h-45Z" fill="#f5d8ee"/><text x="20" y="28" fill="#623458" font-size="10" font-family="monospace" letter-spacing="2">06 / MONO</text>` }
     ];
     const categories = [ ['all','الكل','All'], ['logo','شعارات','Logos'], ['brand','هويات بصرية','Identities'], ['art','دراسات فنية','Art studies'] ];
-    let lang = 'ar', category = 'all', selected = 0;
+    let lang = 'ar', category = 'all', selected = 0, revealObserver = null;
     const grid = document.querySelector('#grid'), filters = document.querySelector('#filters'), dialog = document.querySelector('#detail');
     const svg = p => `<svg viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${p.art}</svg>`;
     function render() {
@@ -265,19 +392,27 @@
         const b = document.createElement('button');
         b.className = 'filter'; b.textContent = lang === 'ar' ? ar : en;
         b.setAttribute('aria-pressed', String(category === key));
-        b.onclick = () => { category = key; render(); };
+        b.onclick = () => {
+          category = key; render();
+          filters.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+        };
         filters.append(b);
       });
       grid.innerHTML = '';
       const visible = projects.map((p,i) => ({p,i})).filter(({p}) => category === 'all' || p.type === category);
       document.querySelector('#count').textContent = `${String(visible.length).padStart(2,'0')} / 06`;
       visible.forEach(({p,i}) => {
-        const b = document.createElement('button'); b.className = 'card';
+        const b = document.createElement('button'); b.className = 'card'; b.dataset.reveal = '';
         const label = categories.find(c => c[0] === p.type)[lang === 'ar' ? 1 : 2];
         b.innerHTML = `<div class="card-art">${svg(p)}<span class="open-icon" aria-hidden="true">↗</span></div><div class="card-info"><strong>${p.name}</strong><span>${label}</span></div>`;
         b.onclick = () => { selected = i; showDetail(); dialog.showModal(); };
         grid.append(b);
       });
+      observeReveals();
+    }
+    function observeReveals() {
+      if (!revealObserver) return;
+      document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach(el => revealObserver.observe(el));
     }
     function showDetail() {
       const p = projects[selected];
@@ -298,10 +433,30 @@
       const b = document.querySelector('#language'); b.textContent = lang === 'ar' ? 'EN' : 'عربي';
       b.setAttribute('aria-label', lang === 'ar' ? 'Switch to English' : 'التبديل للعربية');
       document.querySelector('.round-link').setAttribute('aria-label', lang === 'ar' ? 'استكشف الأعمال' : 'Explore work');
-      updateMotionLabel(); render();
+      updateMotionLabel(); updateThemeLabel(); render();
     };
+    const themeButton = document.querySelector('#theme');
+    function updateThemeLabel() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const label = lang === 'ar' ? (dark ? 'تفعيل الوضع النهاري' : 'تفعيل الوضع الليلي') : (dark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeButton.title = label; themeButton.setAttribute('aria-label', label);
+      themeButton.setAttribute('aria-pressed', String(dark));
+    }
+    themeButton.onclick = () => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem('forma-theme', theme); } catch (_) {}
+      updateThemeLabel(); scheduleDraw();
+    };
+    updateThemeLabel();
     const canvas = document.querySelector('#knot'), ctx = canvas.getContext('2d');
     let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches, angle = .45, last = 0, width = 0, height = 0;
+    let stageVisible = true, framePending = false, lastPaint = 0;
+    function scheduleDraw() {
+      if (!framePending && stageVisible && !document.hidden) {
+        framePending = true; requestAnimationFrame(draw);
+      }
+    }
     const landing = document.querySelector('.landing'), stage = document.querySelector('.hero-art');
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const glow = document.querySelector('.pointer-glow');
@@ -318,6 +473,7 @@
       pointer.targetX = Math.max(-1, Math.min(1, (e.clientX - s.left - s.width / 2) / (r.width / 2)));
       pointer.targetY = Math.max(-1, Math.min(1, (e.clientY - s.top - s.height / 2) / (r.height / 2)));
       landing.classList.add('tracking');
+      scheduleDraw();
     });
     landing.addEventListener('pointerleave', resetPointer);
     const roundLink = document.querySelector('.round-link');
@@ -335,13 +491,14 @@
     }
     document.querySelector('#motion').onclick = () => {
       moving = !moving; document.documentElement.classList.toggle('still', !moving);
-      if (!moving) { resetPointer(); roundLink.style.translate = ''; }
-      updateMotionLabel();
+      if (!moving) { resetPointer(); pointer.x = 0; pointer.y = 0; roundLink.style.translate = ''; }
+      updateMotionLabel(); scheduleDraw();
     };
     function resize() {
-      const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
       width = r.width; height = r.height; canvas.width = width*d; canvas.height = height*d;
       ctx.setTransform(d,0,0,d,0,0);
+      scheduleDraw();
     }
     new ResizeObserver(resize).observe(canvas); resize(); updateMotionLabel();
     document.documentElement.classList.toggle('still', !moving);
@@ -353,6 +510,10 @@
     const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
     function curve(t) { const r = 1.65 + .58*Math.cos(3*t); return [r*Math.cos(2*t), r*Math.sin(2*t), .75*Math.sin(3*t)]; }
     function draw(time) {
+      framePending = false;
+      if (!stageVisible || document.hidden) return;
+      if (moving && time - lastPaint < 32) { scheduleDraw(); return; }
+      lastPaint = time;
       if (moving && last) angle += Math.min(time-last,40)*.00028;
       last = time;
       pointer.x += (pointer.targetX - pointer.x) * .075;
@@ -364,7 +525,7 @@
       const tilt = .52 + pointer.y * .48;
       const ca=Math.cos(viewAngle), sa=Math.sin(viewAngle), cb=Math.cos(tilt), sb=Math.sin(tilt);
       const rotate = p => { const x=p[0]*ca+p[2]*sa, z=-p[0]*sa+p[2]*ca; return [x,p[1]*cb-z*sb,p[1]*sb+z*cb]; };
-      const rings=[], world=[], n=150, sides=16, scale=Math.min(width,height)*.195;
+      const rings=[], world=[], n=width < 500 ? 100 : 130, sides=width < 500 ? 12 : 14, scale=Math.min(width,height)*.195;
       for(let i=0;i<n;i++) {
         const t=i/n*Math.PI*2, c=curve(t), tangent=norm(sub(curve(t+.001),curve(t-.001)));
         const u=norm(cross(tangent,[0,0,1])), v=norm(cross(tangent,u)), ring=[], points=[];
@@ -394,9 +555,76 @@
         f.p.slice(1).forEach(p=>ctx.lineTo(p[0],p[1])); ctx.closePath();
         ctx.fillStyle=f.color; ctx.strokeStyle=f.color; ctx.lineWidth=.7; ctx.fill(); ctx.stroke();
       }
-      requestAnimationFrame(draw);
+      if (moving) scheduleDraw();
     }
-    requestAnimationFrame(draw); render();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        stageVisible = entries[0].isIntersecting;
+        if (stageVisible) { last = 0; scheduleDraw(); }
+      }).observe(stage);
+      revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); }
+        });
+      }, { threshold: .08 });
+      document.documentElement.classList.add('reveal-ready');
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; scheduleDraw(); } });
+    function goToWork(event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      const work = document.querySelector('#work'), title = document.querySelector('#work-title');
+      const from = event.currentTarget.getBoundingClientRect();
+      const target = title.getBoundingClientRect();
+      const destination = Math.max(0, work.getBoundingClientRect().top + scrollY - 24);
+      if (moving) {
+        const orb = document.createElement('span'); orb.className = 'travel-orb'; orb.setAttribute('aria-hidden', 'true');
+        const x = from.left + from.width / 2 - 24, y = from.top + from.height / 2 - 24;
+        const endX = target.left + target.width / 2 - 24;
+        const endY = target.top + scrollY - destination + target.height / 2 - 24;
+        orb.style.left = `${x}px`; orb.style.top = `${y}px`; document.body.append(orb);
+        const frames = Array.from({length: 17}, (_, i) => {
+          const t = i / 16, ease = t*t*(3-2*t);
+          return { transform: `translate(${(endX-x)*ease}px, ${(endY-y)*ease - Math.sin(Math.PI*t)*80}px) scale(${1 - .72*t})`, opacity: t > .82 ? (1-t)/.18 : 1 };
+        });
+        const flight = orb.animate(frames, { duration: 850, easing: 'linear' });
+        flight.finished.then(() => orb.remove(), () => orb.remove());
+      }
+      history.pushState(null, '', '#work');
+      window.scrollTo({ top: destination, behavior: moving ? 'smooth' : 'instant' });
+      title.classList.add('is-visible'); title.focus({ preventScroll: true });
+    }
+    document.querySelectorAll('a[href="#work"]').forEach(a => a.addEventListener('click', goToWork));
+    let scrollPending = false;
+    function updateScroll() {
+      scrollPending = false;
+      if (!moving) return;
+      const r = landing.getBoundingClientRect();
+      landing.style.setProperty('--water-scroll', `${Math.max(-45, Math.min(45, -r.top * .12))}px`);
+      document.querySelectorAll('.section-heading h2, .about h2').forEach(h => {
+        const b = h.getBoundingClientRect();
+        const offset = Math.max(-5, Math.min(5, (b.top / innerHeight - .5) * 12));
+        h.style.setProperty('--reveal-y', `${offset}px`);
+      });
+    }
+    addEventListener('scroll', () => {
+      if (!scrollPending) { scrollPending = true; requestAnimationFrame(updateScroll); }
+    }, { passive: true });
+    document.querySelectorAll('.landing, .gallery, .about').forEach(section => {
+      const headings = section.querySelectorAll('h1, h2');
+      section.addEventListener('pointermove', e => {
+        if (!moving || e.pointerType === 'touch') return;
+        headings.forEach(h => {
+          const b = h.getBoundingClientRect();
+          h.style.setProperty('--heading-x', `${Math.max(-5, Math.min(5, (e.clientX - b.left - b.width/2) * .012))}px`);
+          h.style.setProperty('--heading-y', `${Math.max(-3, Math.min(3, (e.clientY - b.top - b.height/2) * .012))}px`);
+        });
+      });
+      section.addEventListener('pointerleave', () => headings.forEach(h => {
+        h.style.removeProperty('--heading-x'); h.style.removeProperty('--heading-y');
+      }));
+    });
+    scheduleDraw(); render(); updateScroll();
   </script>
 </body>
 </html>
