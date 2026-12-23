@@ -206,6 +206,35 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
 .reveal-ready [data-reveal] { opacity: 0; translate: 0 20px; transition: opacity .65s ease, translate .65s ease; }
 .reveal-ready [data-reveal].is-visible, .still [data-reveal] { opacity: 1; translate: 0 0; }
 .still .intro, .still .sphere-wrap { animation: none; }
+.stage-index {
+  position: absolute;
+  top: 4%;
+  left: 0;
+  color: #a9d6e4;
+  font: 10px/1.4 monospace;
+  letter-spacing: 1.4px;
+  opacity: .8;
+}
+.stage-index::before {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 1px;
+  margin-right: 7px;
+  vertical-align: middle;
+  background: currentColor;
+}
+.card .art-mockup {
+  transform: perspective(900px) rotateX(var(--card-rx, 0deg)) rotateY(calc(var(--card-ry, 0deg) - 7deg)) rotateZ(-4deg);
+}
+.card:nth-child(even) .art-mockup {
+  transform: perspective(900px) rotateX(var(--card-rx, 0deg)) rotateY(calc(var(--card-ry, 0deg) + 7deg)) rotateZ(4deg);
+}
+.card:hover .art-mockup, .card:nth-child(even):hover .art-mockup {
+  transform: perspective(900px) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg)) scale(1.04);
+}
+.still .card .art-mockup { transform: none !important; transition: none; }
+@media (max-width: 680px) { .stage-index { top: 0; font-size: 8px; } }
 .still .sphere, .still h1, .still h2 { transition: none; }
 @media (max-width: 680px) {
   .shell { width: calc(100% - 32px); }
@@ -236,6 +265,251 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
   
 .water-fallback { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .water-fallback.ready { opacity: 1; }
+  
+/* Immersive studio scene */
+.landing { background: #071522; }
+.water-tint {
+  background:
+    radial-gradient(ellipse at 24% 47%, #12385222 0%, #08182c50 38%, transparent 63%),
+    linear-gradient(90deg, #07192945 0%, #081725a0 43%, #081522ed 76%, #071522f5 100%),
+    linear-gradient(180deg, #071522d9 0%, #08182c35 37%, #07152240 65%, #071522ef 100%);
+}
+[data-theme="dark"] .water-tint {
+  background:
+    radial-gradient(ellipse at 24% 47%, #16324b35, transparent 60%),
+    linear-gradient(90deg, #08102250, #101327ab 48%, #101122f5 80%),
+    linear-gradient(180deg, #0c1126df, transparent 40%, #0c1126ef);
+}
+header { border-bottom-color: #a4d7ef2d; }
+.nav { height: 82px; }
+.brand { font-size: 28px; letter-spacing: -1.8px; gap: 8px; }
+.brand svg { color: #b9efff; width: 35px; height: 35px; }
+.nav-links { gap: 30px; }
+.nav-links a { font-size: 14px; color: #e5f2ffb8; }
+.nav-actions .small-button { background: #d9f3ff0d; border-color: #b9e5f13b; }
+.hero {
+  min-height: min(850px, calc(100svh - 82px));
+  grid-template-columns: .91fr 1.09fr;
+  gap: clamp(28px, 5vw, 95px);
+  padding: clamp(45px, 7vh, 100px) 0 100px;
+}
+.intro { max-width: 650px; animation: scene-arrive .9s both; }
+.landing .eyebrow {
+  color: #a9e7f4;
+  font: 700 11px/1.4 Arial, sans-serif;
+  letter-spacing: 3px;
+  gap: 12px;
+}
+.landing .eyebrow::after { content: ''; width: 42px; height: 1px; background: #a9e7f480; }
+.landing .dot { width: 7px; height: 7px; color: #8ce5ef; box-shadow: 0 0 15px #74dbff; }
+.intro h1 {
+  font-size: clamp(62px, 7.7vw, 132px);
+  line-height: 1.09;
+  font-weight: 700;
+  letter-spacing: -.055em;
+  margin: 26px 0 18px;
+  color: #f4f7ff;
+}
+.intro h1 em { color: #a9ecff; font-style: normal; }
+.intro p { color: #d1e2ef; font-size: clamp(16px, 1.3vw, 21px); line-height: 1.9; max-width: 490px; }
+.hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 29px;
+  padding: 7px 8px 7px 20px;
+  border: 1px solid #b3e8ff55;
+  border-radius: 100px;
+  background: #8acfe815;
+  color: #f3fbff;
+  font-size: 15px;
+  font-weight: 700;
+  transition: background .25s, transform .25s;
+}
+.hero-action:hover { background: #8acfe83a; transform: translateY(-3px); }
+.hero-action b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #102a3d;
+  background: #adf0ff;
+  font-size: 20px;
+  font-weight: 400;
+}
+.sphere-wrap {
+  min-height: 0;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 640px;
+  justify-self: center;
+  animation: scene-arrive 1.1s .08s both;
+  isolation: isolate;
+}
+.sphere-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #57c9f052 0%, #2e80bd20 38%, transparent 69%);
+  pointer-events: none;
+  z-index: -2;
+}
+.sphere-wrap::after {
+  content: '';
+  position: absolute;
+  width: 69%;
+  height: 9%;
+  bottom: 4%;
+  border-radius: 50%;
+  background: #03121e9c;
+  filter: blur(17px);
+  z-index: -1;
+}
+.sphere {
+  width: 88%;
+  aspect-ratio: 1;
+  position: relative;
+  background: radial-gradient(circle at 29% 21%, #e1ffffe8 0%, #a2eaff7a 10%, transparent 27%),
+    radial-gradient(circle at 72% 77%, #2451a1 0%, #197594 38%, #103857 73%, #a9e9ff 98%);
+  border: 1px solid #b8f5ff83;
+  box-shadow: inset -9px -12px 24px #0b284d96, 0 0 40px #50bde630;
+  transform: perspective(1100px) rotateX(calc(var(--sphere-rx, 0deg) * .22)) rotateY(calc(var(--sphere-ry, 0deg) * .22));
+  transition: transform .25s ease-out;
+}
+.sphere::before { border: 0; background: none; }
+.orb-render {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.orb-render.ready { opacity: 1; }
+.sphere-grid { display: none; }
+.sphere-orbit {
+  width: 105%;
+  border-color: #a8e9ff57;
+  transform: rotate(-24deg) scaleY(.67);
+  box-shadow: 0 0 16px #75dfff13;
+}
+.sphere-orbit::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  top: 17%;
+  left: 12%;
+  background: #c9f8ff;
+  box-shadow: 0 0 15px 3px #70dcff;
+}
+.sphere-links {
+  position: absolute;
+  bottom: 17%;
+  left: 12%;
+  right: 12%;
+  flex-direction: row;
+  justify-content: center;
+  gap: 4px;
+  z-index: 2;
+}
+.sphere-links a {
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid #b8efff4f;
+  background: #0b2e49bb;
+  color: #f2fbff;
+  font: 700 clamp(11px, 1vw, 15px)/1.1 Arial, sans-serif;
+  text-shadow: none;
+  backdrop-filter: blur(8px);
+}
+.sphere-links small { display: block; margin-top: 4px; color: #bce9f5; font-size: 9px; white-space: nowrap; }
+.sphere-links a:hover, .sphere-links a:focus-visible { background: #1d6483; transform: translateY(-2px); }
+.sphere-caption { bottom: -2%; color: #afdeec; letter-spacing: 1.8px; }
+.scroll-hint {
+  bottom: 24px;
+  width: 100%;
+  padding-top: 15px;
+  border-top: 1px solid #a8dbed36;
+  justify-content: space-between;
+  color: #b4d4e3;
+}
+.scroll-hint::before { display: none; }
+.water-credit { bottom: 8px; font-size: 9px; opacity: .75; }
+.gallery { padding-top: 62px; }
+.section-heading { margin-bottom: 28px; }
+.section-heading h2, .about h2, .contact h2 { font-size: clamp(38px, 4.5vw, 70px); }
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 25px; }
+.card-art { aspect-ratio: 1.65; border-radius: 17px; }
+.card-info { padding: 16px 3px 5px; }
+.card-info strong { font-size: clamp(22px, 2vw, 32px); }
+@keyframes scene-arrive {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 900px) {
+  .hero { gap: 20px; }
+  .intro h1 { font-size: clamp(52px, 7.5vw, 78px); }
+  .sphere-links a { padding: 6px 8px; }
+}
+@media (max-width: 680px) {
+  .nav { height: 65px; }
+  .hero { min-height: 0; grid-template-columns: 1fr; gap: 20px; padding: 34px 0 70px; }
+  .intro h1 { font-size: clamp(47px, 11vw, 72px); margin: 17px 0 10px; }
+  .intro p { font-size: 16px; }
+  .hero-action { margin-top: 18px; }
+  .sphere-wrap { max-width: 340px; }
+  .sphere-links a { font-size: 11px; padding: 5px 7px; }
+  .sphere-links small { font-size: 8px; }
+  .scroll-hint { bottom: 19px; }
+  .gallery { padding-top: 34px; }
+  .grid { gap: 18px 10px; }
+  .card-art { aspect-ratio: 1.35; border-radius: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro, .sphere-wrap { animation: none; }
+}
+.still .intro, .still .sphere-wrap { animation: none; }
+.project-0 { --card-top: #7770ae; --card-bottom: #363765; }
+.project-1 { --card-top: #a3b992; --card-bottom: #536a57; }
+.project-2 { --card-top: #e6a17d; --card-bottom: #9d5141; }
+.project-3 { --card-top: #667b9e; --card-bottom: #273551; }
+.project-4 { --card-top: #77c4c9; --card-bottom: #347783; }
+.project-5 { --card-top: #c98cae; --card-bottom: #785171; }
+.card-art {
+  background: radial-gradient(ellipse at 28% 12%, #ffffff48, transparent 54%),
+    linear-gradient(145deg, var(--card-top, #7770ae), var(--card-bottom, #363765));
+  isolation: isolate;
+}
+.card-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(115deg, #ffffff09 0 1px, transparent 1px 7px);
+  pointer-events: none;
+}
+.art-mockup {
+  position: absolute;
+  inset: 13% 15%;
+  overflow: hidden;
+  border-radius: 9px;
+  box-shadow: 0 20px 30px #17203455, 0 3px 5px #17203440;
+  transform: perspective(900px) rotateY(-7deg) rotateZ(-4deg);
+  transition: transform .5s cubic-bezier(.2,.7,.2,1);
+}
+.card:nth-child(even) .art-mockup { transform: perspective(900px) rotateY(7deg) rotateZ(4deg); }
+.art-mockup svg { display: block; width: 100%; height: 100%; }
+.card:hover .art-mockup, .card:nth-child(even):hover .art-mockup { transform: perspective(900px) rotateY(0) rotateZ(0) scale(1.04); }
+.card:hover .card-art svg { transform: none; }
+.open-icon { z-index: 2; }
+@media (max-width: 680px) {
+  .art-mockup { inset: 15% 13%; border-radius: 5px; }
+}
+
   </style>
 </head>
 <body>
@@ -254,6 +528,7 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
         <a href="#home" class="active" data-ar="الرئيسية" data-en="Home">الرئيسية</a>
         <a href="#work" data-ar="الأعمال" data-en="Work">الأعمال</a>
         <a href="#about" data-ar="عن الاستوديو" data-en="About">عن الاستوديو</a>
+        <a href="#contact" data-ar="التواصل" data-en="Contact">التواصل</a>
       </div>
       <div class="nav-actions">
         <button class="small-button theme-button" id="theme" aria-label="تفعيل الوضع الليلي" title="تفعيل الوضع الليلي">
@@ -266,28 +541,27 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
     </nav>
   </header>
     <section class="hero shell" aria-labelledby="hero-title">
-      <div class="intro">
-        <div class="eyebrow"><i class="dot"></i> CREATIVE PORTFOLIO / 01</div>
-        <h1 id="hero-title" data-ar="مرحبًا، أنا <em>فورما.</em>" data-en="Hello, I’m <em>Forma.</em>">مرحبًا، أنا <em>فورما.</em></h1>
-        <p data-ar="استوديو إبداعي يستكشف عالم الشعارات والهويات البصرية باستخدام الذكاء الاصطناعي. استخدم الكرة للانتقال بين أقسام المعرض." data-en="An independent creative studio exploring logos and visual identities with AI. Use the sphere to navigate the portfolio.">استوديو إبداعي يستكشف عالم الشعارات والهويات البصرية باستخدام الذكاء الاصطناعي. استخدم الكرة للانتقال بين أقسام المعرض.</p>
-      </div>
-      <div class="sphere-wrap">
-        <div class="sphere-orbit" aria-hidden="true"></div>
-        <div class="sphere">
-          <svg class="sphere-grid" viewBox="0 0 300 300" aria-hidden="true">
-            <ellipse cx="150" cy="150" rx="144" ry="43"/><ellipse cx="150" cy="150" rx="144" ry="90"/>
-            <ellipse cx="150" cy="150" rx="43" ry="144"/><ellipse cx="150" cy="150" rx="90" ry="144"/>
-          </svg>
-          <nav class="sphere-links" aria-label="Portfolio sections">
-            <a href="#work">Works <small data-ar="الأعمال" data-en="Portfolio">الأعمال</small></a>
-            <a href="#about">About <small data-ar="عن الاستوديو" data-en="The studio">عن الاستوديو</small></a>
-            <a href="#contact">Contact <small data-ar="التواصل" data-en="Get in touch">التواصل</small></a>
-          </nav>
-        </div>
-        <span class="sphere-caption" data-ar="اختر قسمًا من الكرة" data-en="SELECT A SECTION">اختر قسمًا من الكرة</span>
-      </div>
-      <div class="scroll-hint" aria-hidden="true">FORMA STUDIO / 2026</div>
-    </section>
+  <div class="intro">
+    <div class="eyebrow"><i class="dot"></i> FORMA / CREATIVE PORTFOLIO</div>
+    <h1 id="hero-title" data-ar="مرحبًا، أنا<br><em>فورما.</em>" data-en="Hello, I’m<br><em>Forma.</em>">مرحبًا، أنا<br><em>فورما.</em></h1>
+    <p data-ar="استوديو إبداعي للشعارات والهويات البصرية. أستكشف كيف تتحوّل الأفكار إلى أشكال وتجارب رقمية نابضة بالحركة." data-en="A creative studio for logos and visual identities. Exploring how ideas become expressive forms and digital experiences.">استوديو إبداعي للشعارات والهويات البصرية. أستكشف كيف تتحوّل الأفكار إلى أشكال وتجارب رقمية نابضة بالحركة.</p>
+    <a class="hero-action" href="#work"><span data-ar="استكشف الأعمال" data-en="Explore work">استكشف الأعمال</span><b aria-hidden="true">↘</b></a>
+  </div>
+  <div class="sphere-wrap">
+    <span class="stage-index" aria-hidden="true">01 / LIQUID FORM</span>
+    <div class="sphere-orbit" aria-hidden="true"></div>
+    <div class="sphere">
+      <canvas class="orb-render" aria-hidden="true"></canvas>
+      <nav class="sphere-links" aria-label="Portfolio sections">
+        <a href="#work">Works <small data-ar="الأعمال" data-en="Portfolio">الأعمال</small></a>
+        <a href="#about">About <small data-ar="عن الاستوديو" data-en="The studio">عن الاستوديو</small></a>
+        <a href="#contact">Contact <small data-ar="التواصل" data-en="Get in touch">التواصل</small></a>
+      </nav>
+    </div>
+    <span class="sphere-caption" data-ar="اختر قسمًا من الكرة" data-en="SELECT A SECTION">اختر قسمًا من الكرة</span>
+  </div>
+  <div class="scroll-hint"><span>FORMA STUDIO / 2026</span><span data-ar="مرّر لاستكشاف المعرض ↓" data-en="SCROLL TO EXPLORE ↓">مرّر لاستكشاف المعرض ↓</span></div>
+</section>
   </div>
   <main class="shell">
     <section id="work" class="gallery" aria-labelledby="work-title">
@@ -348,10 +622,19 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
       const visible = projects.map((p,i) => ({p,i})).filter(({p}) => category === 'all' || p.type === category);
       document.querySelector('#count').textContent = `${String(visible.length).padStart(2,'0')} / 06`;
       visible.forEach(({p,i}) => {
-        const b = document.createElement('button'); b.className = 'card'; b.dataset.reveal = '';
+        const b = document.createElement('button'); b.className = 'card project-' + i; b.dataset.reveal = '';
         const label = categories.find(c => c[0] === p.type)[lang === 'ar' ? 1 : 2];
-        b.innerHTML = `<div class="card-art">${svg(p)}<span class="open-icon" aria-hidden="true">↗</span></div><div class="card-info"><strong>${p.name}</strong><span>${label}</span></div>`;
+        b.innerHTML = `<div class="card-art"><div class="art-mockup">${svg(p)}</div><span class="open-icon" aria-hidden="true">↗</span></div><div class="card-info"><strong>${p.name}</strong><span>${label}</span></div>`;
         b.onclick = () => { selected = i; showDetail(); dialog.showModal(); };
+        b.addEventListener('pointermove', event => {
+          if (!moving || event.pointerType === 'touch') return;
+          const box = b.getBoundingClientRect();
+          b.style.setProperty('--card-ry', ((event.clientX - box.left) / box.width - .5) * 12 + 'deg');
+          b.style.setProperty('--card-rx', -((event.clientY - box.top) / box.height - .5) * 10 + 'deg');
+        }, { passive: true });
+        b.addEventListener('pointerleave', () => {
+          b.style.removeProperty('--card-rx'); b.style.removeProperty('--card-ry');
+        });
         grid.append(b);
       });
       observeReveals();
@@ -565,12 +848,109 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
         photo.src = photoData;
       } catch (_) { initFallback(); }
     }
+    function createOrbRenderer() {
+      const surface = document.querySelector('.orb-render');
+      try {
+        const gpu = surface.getContext('webgl', {
+          alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: 'low-power'
+        });
+        if (!gpu) return () => {};
+        const vertex = 'attribute vec2 a; varying vec2 uv; void main(){ uv=a*.5+.5; gl_Position=vec4(a,0.,1.); }';
+        const fragment = [
+          'precision mediump float;',
+          'varying vec2 uv;',
+          'uniform sampler2D photo;',
+          'uniform float clock;',
+          'uniform vec2 mouse;',
+          'void main(){',
+          ' vec2 p=uv*2.-1.; float r=dot(p,p);',
+          ' if(r>1.){ gl_FragColor=vec4(0.); return; }',
+          ' float z=sqrt(max(0.,1.-r));',
+          ' float t=clock*.45;',
+          ' vec2 ripple=vec2(sin(p.y*17.+t+sin(p.x*8.)),cos(p.x*15.-t+sin(p.y*10.)));',
+          ' vec3 n=normalize(vec3(p+ripple*.012,z));',
+          ' vec3 eye=normalize(vec3(mouse*.13,1.));',
+          ' vec3 refr=refract(-eye,n,.72);',
+          ' vec2 sampleUV=vec2(.5)+refr.xy*.34+n.xy*.16;',
+          ' sampleUV+=vec2(sin(t*.7),cos(t*.6))*.008;',
+          ' vec3 water=texture2D(photo,clamp(sampleUV,.01,.99)).rgb;',
+          ' vec3 base=mix(vec3(.018,.075,.15),water*vec3(.74,1.02,1.21),.83);',
+          ' vec3 reflected=reflect(-eye,n);',
+          ' float fres=pow(1.-clamp(dot(n,eye),0.,1.),3.2);',
+          ' float sky=smoothstep(-.65,.8,reflected.y);',
+          ' vec3 env=mix(vec3(.045,.11,.24),vec3(.46,.81,.96),sky);',
+          ' float horizon=exp(-abs(reflected.y-.08)*13.);',
+          ' env+=vec3(.32,.53,.65)*horizon;',
+          ' vec3 col=mix(base,env,.14+fres*.76);',
+          ' float key=pow(max(dot(n,normalize(vec3(-.52,.72,1.))),0.),90.);',
+          ' float bloom=pow(max(dot(n,normalize(vec3(-.52,.72,1.))),0.),13.);',
+          ' float band=(n.x*.54+n.y*.82-.58)*24.;',
+          ' float strip=exp(-band*band)*smoothstep(.18,.7,z);',
+          ' col+=vec3(.78,.94,1.)*(key*1.3+bloom*.13+strip*.24);',
+          ' float rim=pow(1.-z,8.);',
+          ' col+=vec3(.32,.7,1.)*rim*.55;',
+          ' float alpha=1.-smoothstep(.985,1.,r);',
+          ' gl_FragColor=vec4(col,alpha);',
+          '}'
+        ].join('\n');
+        function shader(type, source) {
+          const s = gpu.createShader(type);
+          gpu.shaderSource(s, source); gpu.compileShader(s);
+          if (!gpu.getShaderParameter(s, gpu.COMPILE_STATUS)) throw new Error('Shader unavailable');
+          return s;
+        }
+        const program = gpu.createProgram();
+        gpu.attachShader(program, shader(gpu.VERTEX_SHADER, vertex));
+        gpu.attachShader(program, shader(gpu.FRAGMENT_SHADER, fragment));
+        gpu.linkProgram(program);
+        if (!gpu.getProgramParameter(program, gpu.LINK_STATUS)) return () => {};
+        gpu.useProgram(program);
+        const buffer = gpu.createBuffer();
+        gpu.bindBuffer(gpu.ARRAY_BUFFER, buffer);
+        gpu.bufferData(gpu.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gpu.STATIC_DRAW);
+        const a = gpu.getAttribLocation(program, 'a');
+        gpu.enableVertexAttribArray(a); gpu.vertexAttribPointer(a, 2, gpu.FLOAT, false, 0, 0);
+        const clock = gpu.getUniformLocation(program, 'clock'), mouse = gpu.getUniformLocation(program, 'mouse');
+        let loaded = false;
+        const image = new Image();
+        image.onload = () => {
+          try {
+            const texture = gpu.createTexture();
+            gpu.bindTexture(gpu.TEXTURE_2D, texture);
+            gpu.pixelStorei(gpu.UNPACK_FLIP_Y_WEBGL, true);
+            gpu.texImage2D(gpu.TEXTURE_2D, 0, gpu.RGB, gpu.RGB, gpu.UNSIGNED_BYTE, image);
+            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_WRAP_S, gpu.CLAMP_TO_EDGE);
+            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_WRAP_T, gpu.CLAMP_TO_EDGE);
+            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_MIN_FILTER, gpu.LINEAR);
+            gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_MAG_FILTER, gpu.LINEAR);
+            loaded = gpu.getError() === gpu.NO_ERROR;
+            if (loaded) scheduleDraw();
+          } catch (_) {}
+        };
+        image.src = photoData;
+        return (time, x, y) => {
+          if (!loaded || gpu.isContextLost()) return;
+          const size = Math.min(560, Math.round(surface.clientWidth * Math.min(devicePixelRatio || 1, 1.25)));
+          if (!size) return;
+          if (surface.width !== size || surface.height !== size) {
+            surface.width = size; surface.height = size; gpu.viewport(0, 0, size, size);
+          }
+          gpu.useProgram(program);
+          gpu.uniform1f(clock, time); gpu.uniform2f(mouse, x, -y);
+          gpu.drawArrays(gpu.TRIANGLES, 0, 6);
+          surface.classList.add('ready');
+        };
+      } catch (_) { return () => {}; }
+    }
+
     function drawWater(now) {
       pending = false;
       if (!ready || !visible || document.hidden) return;
       if (moving && now - lastFrame < 40) { scheduleDraw(); return; }
       lastFrame = now;
       const elapsed = (now - startTime) / 1000;
+      orbX += (orbTargetX - orbX) * .08; orbY += (orbTargetY - orbY) * .08;
+      orbRender(moving ? elapsed : 0, orbX, orbY);
       if (fallbackContext) {
         drawFallback(moving ? elapsed : 0);
         if (moving) scheduleDraw();
@@ -602,6 +982,7 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
       const box = sphere.getBoundingClientRect();
       const x = Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / box.width));
       const y = Math.max(-1, Math.min(1, (event.clientY - box.top - box.height / 2) / box.height));
+      orbTargetX = x; orbTargetY = y;
       sphere.style.setProperty('--sphere-ry', x * 22 + 'deg');
       sphere.style.setProperty('--sphere-rx', -y * 22 + 'deg');
       const title = document.querySelector('#hero-title');
@@ -610,6 +991,7 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
     }, { passive: true });
     landing.addEventListener('pointerdown', addRipple, { passive: true });
     function resetTilt() {
+      orbTargetX = 0; orbTargetY = 0;
       sphere.style.setProperty('--sphere-ry', '0deg');
       sphere.style.setProperty('--sphere-rx', '0deg');
       const title = document.querySelector('#hero-title');
@@ -644,6 +1026,16 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
     let scrollPending = false;
     function updateHeadings() {
       scrollPending = false;
+      const sections = ['home', 'work', 'about', 'contact'];
+      let current = 'home';
+      sections.forEach(id => {
+        if (document.getElementById(id).getBoundingClientRect().top <= innerHeight * .35) current = id;
+      });
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        const active = link.getAttribute('href') === '#' + current;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
+      });
       if (!moving) return;
       document.querySelectorAll('.section-heading h2, .about h2, .contact h2').forEach(h => {
         const box = h.getBoundingClientRect();
@@ -669,6 +1061,8 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
     canvas.addEventListener('webglcontextlost', event => {
       event.preventDefault(); ready = false; canvas.classList.remove('ready'); initFallback();
     });
+    let orbX = 0, orbY = 0, orbTargetX = 0, orbTargetY = 0;
+    const orbRender = createOrbRenderer();
     initWater(); render(); updateHeadings();
 
   </script>
