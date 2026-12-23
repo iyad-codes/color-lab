@@ -1,11 +1,9 @@
 # Forma Studio
 
-A bilingual Arabic and English design portfolio featuring six original, AI-assisted vector studies and a procedurally rendered animated sculpture.
+An Arabic and English design portfolio with an interactive navigation sphere and a photographic water background.
 
-Open `index.html` in a browser to run the site. No dependencies or build step are required.
+Open `index.html` through a local web server or GitHub Pages. Keep `water.jpg` next to it. The water photograph remains visible as a static fallback when WebGL is unavailable. Motion can be paused, and the site respects the reduced-motion preference.
 
-## GitHub Pages
+## Image credit
 
-In the repository Settings → Pages, select Deploy from a branch, then choose `forma-portfolio` and `/ (root)` to publish this site.
-
-The portfolio uses original vector and canvas artwork. It includes category filters, project dialogs, language switching, and a motion toggle.
+[Water ripples by Olena Goldman on Pexels](https://www.pexels.com/photo/photo-of-water-ripples-933701/) · [Pexels license](https://www.pexels.com/license/).
