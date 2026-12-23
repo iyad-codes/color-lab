@@ -1,8 +1,8 @@
 # Forma Studio
 
-An Arabic and English design portfolio with a glass navigation sphere, orbiting section links and an animated photographic water background.
+An Arabic and English design portfolio with a glass navigation sphere, orbiting section links and a full-page animated slate-glass background.
 
-Open `index.html` locally or through GitHub Pages. The water photograph is embedded in the page. WebGL animates its surface and responds to pointer and touch input. A canvas animation provides a fallback when WebGL is unavailable. Motion can be paused, and the site respects the reduced-motion preference.
+Open `index.html` locally or through GitHub Pages. The background follows the pointer and shifts as the page scrolls. WebGL renders the glass surface, with an animated CSS fallback. Motion can be paused, and the site respects the reduced-motion preference. The water photograph is embedded in the navigation sphere.
 
 ## Editing images
 
