@@ -203,8 +203,25 @@ dialog::backdrop { background: #171126aa; backdrop-filter: blur(5px); }
 .dialog-body { padding: 22px; }
 .dialog-head h2 { margin: 0; direction: ltr; font-size: 32px; }
 .dialog-body p { line-height: 1.8; }
-.reveal-ready [data-reveal] { opacity: 0; translate: 0 20px; transition: opacity .65s ease, translate .65s ease; }
-.reveal-ready [data-reveal].is-visible, .still [data-reveal] { opacity: 1; translate: 0 0; }
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  translate: 0 26px;
+  transition: opacity .38s ease, translate .48s cubic-bezier(.22, 1, .36, 1);
+}
+.reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: .65s, .8s;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready .card:nth-child(3n + 2) { --reveal-delay: 65ms; }
+.reveal-ready .card:nth-child(3n + 3) { --reveal-delay: 130ms; }
+.reveal-ready [data-reveal]:focus-within, .still.reveal-ready [data-reveal] {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0ms;
+}
+.still.reveal-ready [data-reveal] { transition: none; }
 .still .intro, .still .sphere-wrap { animation: none; }
 .stage-index {
   position: absolute;
@@ -930,8 +947,8 @@ header { border-bottom: 0; }
   </div>
   <main class="shell">
     <section id="work" class="gallery" aria-labelledby="work-title">
-      <div class="section-heading">
-        <div><div class="eyebrow"><i class="dot"></i> SELECTED WORK</div><h2 id="work-title" tabindex="-1" data-reveal data-ar="الأعمال المختارة" data-en="Selected work">الأعمال المختارة</h2></div>
+      <div class="section-heading" data-reveal>
+        <div><div class="eyebrow"><i class="dot"></i> SELECTED WORK</div><h2 id="work-title" tabindex="-1" data-ar="الأعمال المختارة" data-en="Selected work">الأعمال المختارة</h2></div>
         <div class="gallery-tools">
   <span class="count" id="count">06 / 06</span>
   <button type="button" class="edit-trigger" id="edit-gallery" disabled>
@@ -940,17 +957,19 @@ header { border-bottom: 0; }
   </button>
 </div>
       </div>
-      <div class="filters" id="filters" aria-label="Project categories"></div>
+      <div class="filters" data-reveal id="filters" aria-label="Project categories"></div>
       <div class="grid" id="grid"></div>
     </section>
     <section id="about" class="about">
-      <div><div class="eyebrow"><i class="dot"></i> ABOUT FORMA</div><h2 data-reveal data-ar="عن الاستوديو" data-en="About the studio">عن الاستوديو</h2><p data-ar="فورما استوديو مفاهيمي يجمع التصميم الهندسي والتجريب الرقمي بمساعدة الذكاء الاصطناعي. جميع المشاريع المعروضة نماذج إبداعية أصلية." data-en="Forma is a conceptual studio combining geometric design and digital experimentation with AI assistance. The projects shown are original creative studies.">فورما استوديو مفاهيمي يجمع التصميم الهندسي والتجريب الرقمي بمساعدة الذكاء الاصطناعي. جميع المشاريع المعروضة نماذج إبداعية أصلية.</p></div>
+      <div data-reveal><div class="eyebrow"><i class="dot"></i> ABOUT FORMA</div><h2 data-ar="عن الاستوديو" data-en="About the studio">عن الاستوديو</h2><p data-ar="فورما استوديو مفاهيمي يجمع التصميم الهندسي والتجريب الرقمي بمساعدة الذكاء الاصطناعي. جميع المشاريع المعروضة نماذج إبداعية أصلية." data-en="Forma is a conceptual studio combining geometric design and digital experimentation with AI assistance. The projects shown are original creative studies.">فورما استوديو مفاهيمي يجمع التصميم الهندسي والتجريب الرقمي بمساعدة الذكاء الاصطناعي. جميع المشاريع المعروضة نماذج إبداعية أصلية.</p></div>
 </section>
     <section id="contact" class="contact">
+      <div data-reveal>
       <div class="eyebrow"><i class="dot"></i> CONTACT</div>
-      <h2 data-reveal data-ar="التواصل" data-en="Contact">التواصل</h2>
+      <h2 data-ar="التواصل" data-en="Contact">التواصل</h2>
       <p data-ar="يمكنك زيارة حساب الاستوديو على GitHub." data-en="Visit the studio’s GitHub profile.">يمكنك زيارة حساب الاستوديو على GitHub.</p>
       <p><a class="cta" href="https://github.com/iyad-codes" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p>
+      </div>
     </section>
   </main>
   <footer><div class="shell foot"><span>© FORMA STUDIO</span><span data-ar="معرض تجريبي للتصميم" data-en="Experimental design portfolio">معرض تجريبي للتصميم</span>  <a class="water-credit" href="https://www.pexels.com/photo/photo-of-water-ripples-933701/" target="_blank" rel="noopener noreferrer">Water photo · Olena Goldman / Pexels</a>
@@ -1020,7 +1039,7 @@ header { border-bottom: 0; }
       { name:'Forma Mono', type:'art', ar:'دراسة أحرف هندسية تتداخل فيها الكتل والظلال اللونية.', en:'A geometric letter study with overlapping forms and tonal shadows.', art:`<defs><linearGradient id="monoBg" x2="1" y2="1"><stop stop-color="#e6b5d9"/><stop offset="1" stop-color="#bf83b8"/></linearGradient></defs><rect width="480" height="320" fill="url(#monoBg)"/><path d="M150 65h170v40H195v38h101v40H195v72h-45Z" fill="#623458"/><path d="M164 53h170v40H209v38h101v40H209v72h-45Z" fill="#f5d8ee"/><text x="20" y="28" fill="#623458" font-size="10" font-family="monospace" letter-spacing="2">06 / MONO</text>` }
     ];
     const categories = [ ['all','الكل','All'], ['logo','شعارات','Logos'], ['brand','هويات بصرية','Identities'], ['art','دراسات فنية','Art studies'] ];
-    let lang = 'ar', category = 'all', selected = 0, revealObserver = null;
+    let lang = 'ar', category = 'all', selected = 0;
     const grid = document.querySelector('#grid'), filters = document.querySelector('#filters'), dialog = document.querySelector('#detail');
     const escapeHtml = value => String(value || '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1065,8 +1084,16 @@ header { border-bottom: 0; }
       observeReveals();
     }
     function observeReveals() {
-      if (!revealObserver) return;
-      document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach(el => revealObserver.observe(el));
+      const height = window.innerHeight;
+      const atEnd = window.scrollY + height >= document.documentElement.scrollHeight - 2;
+      const items = Array.from(document.querySelectorAll('[data-reveal]'), el => ({
+        el, top: el.getBoundingClientRect().top, shown: el.classList.contains('is-visible')
+      }));
+      items.forEach(({ el, top, shown }) => {
+        // Reveal on the way down and hide again near the bottom edge on the way up.
+        const next = (atEnd && top < height) || top <= height * (shown ? .96 : .84);
+        if (next !== shown) el.classList.toggle('is-visible', next);
+      });
     }
     function showDetail() {
       const p = projects[selected];
@@ -1186,18 +1213,12 @@ header { border-bottom: 0; }
         visible = entries[0].isIntersecting;
         if (visible) scheduleDraw();
       }).observe(landing);
-      revealObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.08 });
-      document.documentElement.classList.add('reveal-ready');
     }
+    document.documentElement.classList.add('reveal-ready');
     let scrollPending = false;
     function updateHeadings() {
       scrollPending = false;
+      observeReveals();
       const sections = ['home', 'work', 'about', 'contact'];
       let current = 'home';
       sections.forEach(id => {
@@ -1229,6 +1250,7 @@ header { border-bottom: 0; }
       section.addEventListener('pointerleave', () => heading.style.removeProperty('--heading-x'));
     });
     addEventListener('resize', resizeWater, { passive: true });
+    addEventListener('resize', observeReveals, { passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleDraw(); });
     let orbX = 0, orbY = 0, orbTargetX = 0, orbTargetY = 0;
     function createOrbRenderer() {
