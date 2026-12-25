@@ -752,6 +752,10 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
     root.lang = language;
     root.dir = language === 'ar' ? 'rtl' : 'ltr';
     $$('[data-ar]').forEach(el => { el.innerHTML = el.dataset[language]; });
+    $$('[data-provider][data-unavailable]').forEach(button => {
+      button.textContent = button.dataset.providerName + translate(' · قريباً', ' · Soon');
+      button.title = translate('تسجيل الدخول بهذا المزود غير مفعّل بعد', 'This sign-in provider is not configured yet');
+    });
     $('#language').textContent = language === 'ar' ? 'EN' : 'عربي';
     $('#language').setAttribute('aria-label', translate('Switch to English', 'التبديل للعربية'));
     $('#theme').title = translate('تغيير الوضع اللوني', 'Change color theme');
@@ -1394,9 +1398,14 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       if (!await cloud.ready) throw new Error('Unavailable');
       await cloud.signInEmail($('#signin-email').value.trim());
       $('#account-status').textContent = translate('تفقد بريدك وافتح رابط الدخول على هذا الجهاز.', 'Check your email and open the sign-in link on this device.');
-    } catch (_) {
+    } catch (error) {
       consumeIntent();
-      $('#account-status').textContent = translate('تعذر إرسال الرابط. حاول لاحقاً أو استعمل مزود دخول آخر.', 'Could not send the link. Try later or use another provider.');
+      const message = error && error.code === 'email_address_not_authorized'
+        ? translate('خدمة البريد التجريبية تسمح فقط لأعضاء فريق Supabase. يلزم إعداد خدمة بريد للدخول العام.', 'The trial email service only sends to Supabase team members. Configure an email service for public sign-in.')
+        : error && (error.status === 429 || error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit')
+          ? translate('طلبات كثيرة. انتظر قليلاً قبل طلب رابط جديد.', 'Too many requests. Please wait before requesting another link.')
+          : translate('تعذر إرسال الرابط. تحقق من الاتصال وحاول لاحقاً.', 'Could not send the link. Check your connection and retry later.');
+      $('#account-status').textContent = message;
     } finally { button.disabled = false; }
   };
   function consumeIntent() {
@@ -1417,7 +1426,16 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       );
       return;
     }
-    $$('[data-provider]').forEach(button => { button.disabled = false; });
+    const enabledProviders = (window.FORMA_CONFIG && window.FORMA_CONFIG.enabledProviders) || [];
+    $$('[data-provider]').forEach(button => {
+      button.disabled = !enabledProviders.includes(button.dataset.provider);
+      if (button.disabled) {
+        button.dataset.providerName = button.textContent;
+        button.dataset.unavailable = 'true';
+        button.textContent = button.dataset.providerName + translate(' · قريباً', ' · Soon');
+        button.title = translate('تسجيل الدخول بهذا المزود غير مفعّل بعد', 'This sign-in provider is not configured yet');
+      }
+    });
     cloud.onChange(user => {
       if (!user && mode === 'workspace') showPublic();
       if (mode === 'workspace' && workspaceUser !== (user && user.id)) showPublic();
