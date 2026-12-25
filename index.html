@@ -329,8 +329,11 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
   </header>
   <aside id="workspace-bar" class="workspace-bar" hidden>
     <strong data-ar="مساحتك الخاصة" data-en="Your private workspace">مساحتك الخاصة</strong>
+    <span id="storage-status" role="status"></span>
     <div class="workspace-actions">
       <button id="settings-open" class="secondary-button" type="button" data-ar="تغيير الواجهة والألوان" data-en="Customize appearance">تغيير الواجهة والألوان</button>
+      <button id="billing-open" class="secondary-button" type="button" data-ar="إدارة الاشتراك" data-en="Manage subscription">إدارة الاشتراك</button>
+      <button id="storage-clean" class="secondary-button" type="button" data-ar="تنظيف الصور غير المستخدمة" data-en="Clean unused images">تنظيف الصور غير المستخدمة</button>
       <button id="publish" class="secondary-button" type="button" hidden data-ar="نشر نسخة للزوار" data-en="Publish a public copy">نشر نسخة للزوار</button>
       <button id="import-public" class="secondary-button" type="button" hidden data-ar="نسخ المعرض العام" data-en="Copy public portfolio">نسخ المعرض العام</button>
       <button id="workspace-exit" class="secondary-button" type="button" data-ar="عرض المعرض العام" data-en="View public portfolio">عرض المعرض العام</button>
@@ -416,7 +419,7 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       <a class="secondary-button" href="https://github.com/iyad-codes" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </section>
   </main>
-  <footer class="site-footer"><span>© FORMA STUDIO</span><a href="#home" data-ar="العودة للأعلى ↑" data-en="Back to top ↑">العودة للأعلى ↑</a></footer>
+  <footer class="site-footer"><span>© FORMA STUDIO</span><button id="plans-open" class="secondary-button" type="button" data-ar="الاشتراك · 40$ شهرياً" data-en="Plan · $40/month">الاشتراك · 40$ شهرياً</button><a href="#home" data-ar="العودة للأعلى ↑" data-en="Back to top ↑">العودة للأعلى ↑</a></footer>
   <dialog id="detail" class="modal">
     <button class="close-button" type="button" data-close="detail" aria-label="Close">×</button>
     <div id="detail-art" class="detail-art"></div>
@@ -444,6 +447,21 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
         <button id="editor-remove" class="secondary-button" type="button" data-ar="حذف المشروع" data-en="Remove project">حذف المشروع</button>
       </div>
       <p id="editor-status" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+  <dialog id="plan" class="modal">
+    <button class="close-button" type="button" data-close="plan" aria-label="Close">×</button>
+    <div class="modal-body">
+      <div class="kicker">FORMA / STUDIO</div>
+      <h2 data-ar="اشتراك المساحة الخاصة" data-en="Private workspace subscription">اشتراك المساحة الخاصة</h2>
+      <p data-ar="40 دولار أمريكي شهرياً مقابل 100 ميبيبايت للصور. قد تطبق الضرائب حسب البلد." data-en="USD 40 per month for 100 MiB of images. Taxes may apply depending on location.">40 دولار أمريكي شهرياً مقابل 100 ميبيبايت للصور. قد تطبق الضرائب حسب البلد.</p>
+      <div class="account-providers">
+        <button id="plan-signin" class="secondary-button" type="button" data-ar="سجل الدخول أولاً" data-en="Sign in first">سجل الدخول أولاً</button>
+        <button id="subscribe" class="secondary-button" type="button" data-ar="اشترك الآن" data-en="Subscribe">اشترك الآن</button>
+        <button id="plan-refresh" class="secondary-button" type="button" data-ar="التحقق من الاشتراك" data-en="Check subscription">التحقق من الاشتراك</button>
+        <button id="plan-portal" class="secondary-button" type="button" data-ar="إدارة أو إلغاء الاشتراك" data-en="Manage or cancel">إدارة أو إلغاء الاشتراك</button>
+      </div>
+      <p id="plan-status" role="status" aria-live="polite"></p>
     </div>
   </dialog>
   <dialog id="account" class="modal">
@@ -568,6 +586,43 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       requireUser();
       return !!(await result(client.rpc('is_forma_owner')));
     },
+    async access() {
+      requireUser();
+      return !!(await result(client.rpc('forma_access')));
+    },
+    async storage() {
+      requireUser();
+      return await result(client.rpc('forma_storage'));
+    },
+    async uploadImage(image) {
+      const id = requireUser();
+      const row = await result(client.from('forma_images').insert({ user_id: id, image }).select('id').single());
+      return row.id;
+    },
+    async image(id) {
+      const row = await result(client.from('forma_images').select('image').eq('id', id).maybeSingle());
+      return row ? row.image : null;
+    },
+    async removeImage(id) {
+      requireUser();
+      return await result(client.rpc('forma_remove_image', { p_id: id }));
+    },
+    async cleanImages() {
+      requireUser();
+      return await result(client.rpc('forma_clean_images'));
+    },
+    async billing(action) {
+      requireUser();
+      const { data, error } = await client.auth.getSession();
+      if (error || !data.session) throw new Error('Sign in required');
+      const response = await fetch(config.url.replace(/\/$/, '') + '/functions/v1/forma-billing', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + data.session.access_token, apikey: config.publishableKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+      if (!response.ok) throw new Error('Billing unavailable');
+      return await response.json();
+    },
     async workspace() {
       const id = requireUser();
       const row = await result(client.from('forma_workspaces').select('document').eq('user_id', id).maybeSingle());
@@ -636,9 +691,10 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       name: safeText(p.name, 70), type: ['logo', 'brand', 'art'].includes(p.type) ? p.type : 'logo',
       ar: safeText(p.ar, 500), en: safeText(p.en, 500),
       artId: builtins.has(p.artId) ? p.artId : '',
+      imageId: typeof p.imageId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(p.imageId) ? p.imageId : '',
       image: typeof p.image === 'string' && p.image.length <= 8388608 &&
         /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(p.image) ? p.image : ''
-    })).filter(p => p.artId || p.image);
+    })).filter(p => p.artId || p.image || p.imageId);
     return { settings, projects };
   }
   let publicDoc = normalize(seedDocument), workspaceDoc = null, projects = publicDoc.projects;
@@ -694,13 +750,27 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
     language = language === 'ar' ? 'en' : 'ar';
     setLanguage();
   };
+  const imageCache = new Map();
   function artwork(project, host) {
+    const ticket = String(++artworkId);
+    host.dataset.artworkTicket = ticket;
     host.replaceChildren();
     if (project.image && /^data:image\/(jpeg|png|webp);base64,/i.test(project.image)) {
       const image = document.createElement('img');
       image.src = project.image;
       image.alt = project.name || '';
       host.append(image);
+    } else if (project.imageId) {
+      if (!imageCache.has(project.imageId)) {
+        const pending = cloud.image(project.imageId).catch(() => null);
+        imageCache.set(project.imageId, pending);
+      }
+      imageCache.get(project.imageId).then(src => {
+        if (!src || host.dataset.artworkTicket !== ticket) return;
+        const image = document.createElement('img');
+        image.src = src; image.alt = project.name || '';
+        host.prepend(image);
+      });
     } else if (builtins.has(project.artId)) {
       const id = 'p' + (++artworkId) + '_';
       host.innerHTML = builtins.get(project.artId).replace(/__([a-z]+)/g, id + '$1');
@@ -1038,6 +1108,7 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       if (!drafts[index]) return;
       drafts[index].image = canvas.toDataURL('image/webp', .82);
       drafts[index].artId = '';
+      drafts[index].imageId = '';
       if (index === editing) artwork(drafts[index], $('#editor-preview'));
       status('تمت إضافة الصورة إلى المسودة.', 'Image added to the draft.');
     } catch (_) {
@@ -1050,7 +1121,7 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
   function validDrafts() {
     if (loadingImage) { status('انتظر تحميل الصورة.', 'Wait for the image to load.'); return false; }
     readFields();
-    const bad = drafts.findIndex(p => !p.name || (!p.artId && !p.image));
+    const bad = drafts.findIndex(p => !p.name || (!p.artId && !p.image && !p.imageId));
     if (bad >= 0) {
       editing = bad; showDraft();
       status('أضف اسماً وصورة لكل مشروع.', 'Add a name and image to every project.');
@@ -1067,6 +1138,65 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
     $('#publish').hidden = !(privateMode && owner);
     $('#import-public').hidden = !(privateMode && owner);
   }
+  async function updateStorage() {
+    if (mode !== 'workspace') return;
+    try {
+      const id = workspaceUser, quota = await cloud.storage();
+      if (mode !== 'workspace' || workspaceUser !== id) return;
+      $('#storage-status').textContent = translate('التخزين ', 'Storage ') +
+        (quota.used / 1048576).toFixed(1) + ' / 100 MiB';
+    } catch (_) {}
+  }
+  function showPlan() {
+    if ($('#account').open) $('#account').close();
+    $('#plan-signin').hidden = !!cloud.user;
+    $('#subscribe').hidden = !cloud.user;
+    $('#plan-refresh').hidden = !cloud.user;
+    $('#plan-portal').hidden = !cloud.user;
+    if (!$('#plan').open) $('#plan').showModal();
+    $('#plan-status').textContent = '';
+  }
+  async function startBilling(action) {
+    const button = action === 'checkout' ? $('#subscribe') : $('#plan-portal');
+    button.disabled = true;
+    $('#plan-status').textContent = translate('جاري الاتصال بخدمة الأداء…', 'Connecting to billing…');
+    try {
+      const response = await cloud.billing(action);
+      const url = new URL(response.url);
+      if (url.protocol !== 'https:') throw new Error('Invalid URL');
+      if (action === 'checkout' && (url.origin !== location.origin || !url.pathname.endsWith('/checkout.html')))
+        throw new Error('Invalid checkout URL');
+      location.assign(url.href);
+    } catch (_) {
+      $('#plan-status').textContent = translate(
+        'تعذر فتح الأداء. إذا كان لديك اشتراك سابق، استعمل إدارة الاشتراك.',
+        'Could not open billing. If you already subscribed, use Manage subscription.');
+    } finally { button.disabled = false; }
+  }
+  $('#subscribe').onclick = () => startBilling('checkout');
+  $('#plans-open').onclick = showPlan;
+  $('#plan-signin').onclick = () => {
+    $('#plan').close();
+    if (!$('#account').open) $('#account').showModal();
+  };
+  $('#plan-portal').onclick = () => startBilling('portal');
+  $('#billing-open').onclick = showPlan;
+  $('#plan-refresh').onclick = async () => {
+    try {
+      if (await cloud.access()) {
+        $('#plan').close(); await openWorkspace();
+      } else $('#plan-status').textContent = translate('الاشتراك لم يتفعل بعد.', 'Subscription is not active yet.');
+    } catch (_) { $('#plan-status').textContent = translate('تعذر التحقق الآن.', 'Could not check right now.'); }
+  };
+  $('#storage-clean').onclick = async () => {
+    if (!confirm(translate('حذف الصور غير المستعملة التي مر عليها أكثر من 24 ساعة؟',
+      'Remove unused images older than 24 hours?'))) return;
+    try {
+      const count = await cloud.cleanImages();
+      workspaceStatus('عدد الصور المحذوفة ' + count, 'Images removed: ' + count);
+      await updateStorage();
+    } catch (_) { workspaceStatus('تعذر تنظيف الصور.', 'Could not clean images.'); }
+  };
   function workspaceStatus(ar, en) {
     $('#workspace-status').textContent = translate(ar, en);
   }
@@ -1083,6 +1213,8 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
   function showPublic() {
     generation++;
     mode = 'public'; owner = false; workspaceUser = null; workspaceDoc = null;
+    imageCache.clear();
+    $('#storage-status').textContent = '';
     clearPrivateUi();
     category = 'all';
     updateAccountUi(); renderFilters(); paintDocument();
@@ -1094,8 +1226,9 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
     const token = ++generation;
     $('#account-status').textContent = translate('جارٍ فتح المساحة…', 'Opening workspace…');
     try {
-      const [saved, isOwner] = await Promise.all([cloud.workspace(), cloud.isOwner()]);
+      const [saved, isOwner, access] = await Promise.all([cloud.workspace(), cloud.isOwner(), cloud.access()]);
       if (token !== generation || !cloud.user || cloud.user.id !== id) return;
+      if (!access) { showPlan(); return; }
       owner = isOwner;
       workspaceUser = id;
       workspaceDoc = normalize(saved || (owner ? publicDoc : blank()));
@@ -1103,6 +1236,7 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       $('#account').close();
       updateAccountUi(); renderFilters(); paintDocument();
       $('#workspace-status').textContent = '';
+      updateStorage();
       window.scrollTo({ top: 0, behavior: 'auto' });
     } catch (_) {
       if (token !== generation) return;
@@ -1116,12 +1250,24 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
   async function saveWorkspace(next) {
     const id = workspaceUser;
     if (mode !== 'workspace' || !id || !cloud.user || cloud.user.id !== id) throw new Error('Sign in required');
-    const clean = normalize(next);
-    if (new TextEncoder().encode(JSON.stringify(clean)).length > 7800000) throw new Error('Workspace too large');
-    await cloud.save(clean);
+    const clean = normalize(next), uploaded = [];
+    try {
+      for (const project of clean.projects) {
+        if (!project.image) continue;
+        const imageId = await cloud.uploadImage(project.image);
+        uploaded.push(imageId);
+        project.imageId = imageId; project.image = '';
+      }
+      if (new TextEncoder().encode(JSON.stringify(clean)).length > 120000) throw new Error('Workspace too large');
+      await cloud.save(clean);
+    } catch (error) {
+      await Promise.all(uploaded.map(imageId => cloud.removeImage(imageId).catch(() => false)));
+      throw error;
+    }
     if (mode !== 'workspace' || !cloud.user || cloud.user.id !== id || workspaceUser !== id) throw new Error('Session changed');
     workspaceDoc = clean;
     category = 'all'; renderFilters(); paintDocument();
+    updateStorage();
   }
   $('#editor-save').onclick = async () => {
     if (mode !== 'workspace' || !validDrafts()) return;
@@ -1129,6 +1275,8 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
     button.disabled = true;
     try {
       await saveWorkspace({ settings: workspaceDoc.settings, projects: drafts });
+      drafts = copy(workspaceDoc.projects);
+      showDraft();
       status('حُفظت الصور في مساحتك الخاصة.', 'Images saved to your private workspace.');
     } catch (_) {
       status('تعذر الحفظ. تحقق من الاتصال وحجم الصور.', 'Could not save. Check the connection and image size.');
@@ -1254,7 +1402,13 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
         if (mode === 'public') { renderFilters(); paintDocument(); }
       }
     } catch (_) {}
-    if (cloud.user && consumeIntent()) openWorkspace();
+    const billingReturn = new URL(location.href).searchParams.get('billing') === 'return';
+    if (billingReturn) {
+      const url = new URL(location.href);
+      url.searchParams.delete('billing');
+      history.replaceState(null, '', url.href);
+    }
+    if (cloud.user && (consumeIntent() || billingReturn)) openWorkspace();
     else if (!cloud.user && /[?&#]error(?:_code|_description)?=/.test(location.href)) {
       consumeIntent();
       $('#account').showModal();
