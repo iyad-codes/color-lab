@@ -334,6 +334,7 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
     <span id="storage-status" role="status"></span>
     <div class="workspace-actions">
       <button id="settings-open" class="secondary-button" type="button" data-ar="تغيير الواجهة والألوان" data-en="Customize appearance">تغيير الواجهة والألوان</button>
+        <button id="password-open" class="secondary-button" type="button" data-ar="إعداد كلمة المرور" data-en="Set password">إعداد كلمة المرور</button>
       <button id="billing-open" class="secondary-button" type="button" data-ar="إدارة الاشتراك" data-en="Manage subscription">إدارة الاشتراك</button>
       <button id="storage-clean" class="secondary-button" type="button" data-ar="تنظيف الصور غير المستخدمة" data-en="Clean unused images">تنظيف الصور غير المستخدمة</button>
       <button id="publish" class="secondary-button" type="button" hidden data-ar="نشر نسخة للزوار" data-en="Publish a public copy">نشر نسخة للزوار</button>
@@ -482,9 +483,34 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
         <input id="signin-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
         <button class="secondary-button" id="email-send" type="submit" data-ar="أرسل رابط الدخول" data-en="Send sign-in link">أرسل رابط الدخول</button>
       </form>
+        <details class="password-signin">
+          <summary data-ar="الدخول بكلمة المرور" data-en="Sign in with a password">الدخول بكلمة المرور</summary>
+          <form id="password-signin" class="email-signin">
+            <label for="password-email" data-ar="البريد الإلكتروني" data-en="Email address">البريد الإلكتروني</label>
+            <input id="password-email" type="email" autocomplete="username" required maxlength="254" placeholder="you@example.com">
+            <label for="signin-password" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
+            <input id="signin-password" type="password" autocomplete="current-password" required>
+            <button class="secondary-button" id="password-send" type="submit" data-ar="دخول" data-en="Sign in">دخول</button>
+          </form>
+        </details>
       <p id="account-status" role="status" aria-live="polite"></p>
     </div>
   </dialog>
+    <dialog id="password-settings" class="modal">
+      <button class="close-button" type="button" data-close="password-settings" aria-label="Close">×</button>
+      <div class="modal-body">
+        <div class="kicker">FORMA / ACCOUNT</div>
+        <h2 data-ar="إعداد كلمة المرور" data-en="Set password">إعداد كلمة المرور</h2>
+        <form id="password-form" class="email-signin">
+          <label for="new-password" data-ar="كلمة مرور جديدة (12 حرفاً على الأقل)" data-en="New password (at least 12 characters)">كلمة مرور جديدة (12 حرفاً على الأقل)</label>
+          <input id="new-password" type="password" autocomplete="new-password" minlength="12" required>
+          <label for="confirm-password" data-ar="تأكيد كلمة المرور" data-en="Confirm password">تأكيد كلمة المرور</label>
+          <input id="confirm-password" type="password" autocomplete="new-password" minlength="12" required>
+          <button id="password-save" class="secondary-button" type="submit" data-ar="حفظ كلمة المرور" data-en="Save password">حفظ كلمة المرور</button>
+        </form>
+        <p id="password-status" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
   <dialog id="settings" class="modal">
     <button class="close-button" type="button" data-close="settings" aria-label="Close">×</button>
     <div class="modal-body">
@@ -586,6 +612,18 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       const response = await client.auth.signInWithOtp({
         email, options: { emailRedirectTo: location.origin + location.pathname }
       });
+      if (response.error) throw response.error;
+    },
+    async signInPassword(email, password) {
+      if (!client) throw new Error('Unavailable');
+      try { sessionStorage.setItem('forma-enter-workspace', '1'); } catch (_) {}
+      const response = await client.auth.signInWithPassword({ email, password });
+      if (response.error) throw response.error;
+    },
+    async setPassword(password) {
+      requireUser();
+      if (typeof password !== 'string' || password.length < 12) throw new Error('Password too short');
+      const response = await client.auth.updateUser({ password });
       if (response.error) throw response.error;
     },
     async signOut() {
@@ -1374,7 +1412,57 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
     if (cloud.user) {
       if (mode === 'workspace') window.scrollTo({ top: 0, behavior: 'auto' });
       else openWorkspace();
-    } else $('#account').showModal();
+    } else { $('#account').showModal(); refreshEmailCooldown(); }
+  };
+  let emailCooldownTimer;
+  function refreshEmailCooldown(seconds = 0) {
+    let until = 0;
+    try {
+      if (seconds) sessionStorage.setItem('forma-email-retry-after', String(Date.now() + seconds * 1000));
+      until = Number(sessionStorage.getItem('forma-email-retry-after')) || 0;
+    } catch (_) { until = seconds ? Date.now() + seconds * 1000 : 0; }
+    clearTimeout(emailCooldownTimer);
+    emailCooldownTimer = null;
+    const remaining = until - Date.now();
+    $('#email-send').disabled = remaining > 0;
+    if (remaining > 0) emailCooldownTimer = setTimeout(() => refreshEmailCooldown(), remaining + 50);
+  }
+  $('#password-signin').onsubmit = async event => {
+    event.preventDefault();
+    const button = $('#password-send');
+    button.disabled = true;
+    try {
+      if (!await cloud.ready) throw new Error('Unavailable');
+      await cloud.signInPassword($('#password-email').value.trim(), $('#signin-password').value);
+      $('#account-status').textContent = translate('جارٍ فتح المساحة…', 'Opening workspace…');
+    } catch (error) {
+      consumeIntent();
+      $('#account-status').textContent = error && error.status === 429
+        ? translate('طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.', 'Too many attempts. Please wait and try again.')
+        : translate('تعذر الدخول. تحقق من البريد وكلمة المرور.', 'Sign-in failed. Check your email and password.');
+    } finally { $('#signin-password').value = ''; button.disabled = false; }
+  };
+  $('#password-open').onclick = () => {
+    if (!cloud.user || mode !== 'workspace') return;
+    $('#password-form').reset(); $('#password-status').textContent = '';
+    $('#password-settings').showModal();
+  };
+  $('#password-settings').addEventListener('close', () => { $('#password-form').reset(); });
+  $('#password-form').onsubmit = async event => {
+    event.preventDefault();
+    const password = $('#new-password').value;
+    if (password.length < 12 || password !== $('#confirm-password').value) {
+      $('#password-status').textContent = translate('اكتب 12 حرفاً على الأقل وتأكد أن الكلمتين متطابقتان.', 'Use at least 12 characters and make sure both entries match.');
+      return;
+    }
+    const button = $('#password-save'); button.disabled = true;
+    try {
+      await cloud.setPassword(password);
+      $('#password-form').reset();
+      $('#password-status').textContent = translate('تم حفظ كلمة المرور. تقدر تدخل بها المرة القادمة.', 'Password saved. You can use it next time.');
+    } catch (_) {
+      $('#password-status').textContent = translate('تعذر حفظ كلمة المرور. قد تحتاج لتسجيل الدخول من جديد.', 'Could not save the password. You may need to sign in again.');
+    } finally { button.disabled = false; }
   };
   $$('[data-provider]').forEach(button => {
     button.disabled = true;
@@ -1397,16 +1485,18 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
     try {
       if (!await cloud.ready) throw new Error('Unavailable');
       await cloud.signInEmail($('#signin-email').value.trim());
-      $('#account-status').textContent = translate('تفقد بريدك وافتح رابط الدخول على هذا الجهاز.', 'Check your email and open the sign-in link on this device.');
+      $('#account-status').textContent = translate('تفقد بريدك وافتح رابط الدخول في نفس المتصفح.', 'Check your email and open the sign-in link in the same browser.');
+      refreshEmailCooldown(60);
     } catch (error) {
       consumeIntent();
       const message = error && error.code === 'email_address_not_authorized'
         ? translate('خدمة البريد التجريبية تسمح فقط لأعضاء فريق Supabase. يلزم إعداد خدمة بريد للدخول العام.', 'The trial email service only sends to Supabase team members. Configure an email service for public sign-in.')
         : error && (error.status === 429 || error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit')
-          ? translate('طلبات كثيرة. انتظر قليلاً قبل طلب رابط جديد.', 'Too many requests. Please wait before requesting another link.')
+          ? translate('وصل البريد للحد المؤقت. انتظر حتى ساعة قبل إعادة الطلب، وافتح أي رابط وصلك في نفس المتصفح.', 'Email sending is temporarily limited. Wait up to an hour before retrying, and open any link already received in the same browser.')
           : translate('تعذر إرسال الرابط. تحقق من الاتصال وحاول لاحقاً.', 'Could not send the link. Check your connection and retry later.');
       $('#account-status').textContent = message;
-    } finally { button.disabled = false; }
+      if (error && (error.status === 429 || error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit')) refreshEmailCooldown(60);
+    } finally { refreshEmailCooldown(); }
   };
   function consumeIntent() {
     try {
