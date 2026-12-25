@@ -1,13 +1,13 @@
 # Forma Studio
 
-An Arabic and English design portfolio with a glass navigation sphere, orbiting section links and a full-page animated slate-glass background.
+A responsive Arabic and English design portfolio. The rebuilt interface includes an interactive glass sphere, a slate-colored background, reversible scroll reveals, and six original vector design studies.
 
-Open `index.html` locally or through GitHub Pages. The background follows the pointer and shifts as the page scrolls. WebGL renders the glass surface, with an animated CSS fallback. Motion can be paused, and the site respects the reduced-motion preference. The water photograph is embedded in the navigation sphere.
+Open `index.html` directly or visit [Forma Studio on GitHub Pages](https://iyad-codes.github.io/color-lab/). The page is self-contained, including its artwork and water texture. Motion can be paused and the interface respects reduced-motion settings. A static illustration is shown if WebGL is unavailable.
 
-## Editing images
+## Edit the gallery
 
-In the gallery, choose **Edit images**. Select a project, replace its image, and edit its title, category or descriptions. You can also add or remove projects. **Save changes** stores edits in the current browser. **Export HTML** downloads a self-contained copy with the edits embedded. To share changes on GitHub, replace `index.html` with that exported file.
+Choose **Edit images** in the work section to change project details, replace images, or add a project. **Save changes** stores the result in the current browser. **Export HTML** downloads a standalone copy containing the changes. Replace the repository's `index.html` with that copy to publish edits for everyone.
 
-## Image credit
+## Texture credit
 
 [Water ripples by Olena Goldman on Pexels](https://www.pexels.com/photo/photo-of-water-ripples-933701/) · [Pexels license](https://www.pexels.com/license/).
