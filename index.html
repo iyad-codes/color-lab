@@ -40,6 +40,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.email-signin { display: grid; gap: 9px; margin-top: 18px; }
+.email-signin input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--glass); color: inherit; font: inherit; }
 html { scroll-behavior: smooth; scroll-padding-top: 20px; }
 body { margin: 0; background: var(--base); color: var(--ink); min-width: 320px; isolation: isolate; }
 button, input, select, textarea { font: inherit; }
@@ -475,6 +477,11 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
         <button class="secondary-button" type="button" data-provider="apple">Apple</button>
         <button class="secondary-button" type="button" data-provider="azure">Microsoft</button>
       </div>
+      <form id="email-signin" class="email-signin">
+        <label for="signin-email" data-ar="أو الدخول برابط البريد" data-en="Or sign in by email">أو الدخول برابط البريد</label>
+        <input id="signin-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+        <button class="secondary-button" id="email-send" type="submit" data-ar="أرسل رابط الدخول" data-en="Send sign-in link">أرسل رابط الدخول</button>
+      </form>
       <p id="account-status" role="status" aria-live="polite"></p>
     </div>
   </dialog>
@@ -571,6 +578,14 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       const options = { redirectTo: location.origin + location.pathname };
       if (provider === 'azure') options.scopes = 'email';
       const response = await client.auth.signInWithOAuth({ provider, options });
+      if (response.error) throw response.error;
+    },
+    async signInEmail(email) {
+      if (!client) throw new Error('Unavailable');
+      try { sessionStorage.setItem('forma-enter-workspace', '1'); } catch (_) {}
+      const response = await client.auth.signInWithOtp({
+        email, options: { emailRedirectTo: location.origin + location.pathname }
+      });
       if (response.error) throw response.error;
     },
     async signOut() {
@@ -1370,6 +1385,20 @@ h2 { font-size: clamp(32px, 4.4vw, 70px); line-height: 1.25; letter-spacing: -.0
       }
     };
   });
+  $('#email-signin').onsubmit = async event => {
+    event.preventDefault();
+    if (!cloud.configured || !cloud.ready) return;
+    const button = $('#email-send');
+    button.disabled = true;
+    try {
+      if (!await cloud.ready) throw new Error('Unavailable');
+      await cloud.signInEmail($('#signin-email').value.trim());
+      $('#account-status').textContent = translate('تفقد بريدك وافتح رابط الدخول على هذا الجهاز.', 'Check your email and open the sign-in link on this device.');
+    } catch (_) {
+      consumeIntent();
+      $('#account-status').textContent = translate('تعذر إرسال الرابط. حاول لاحقاً أو استعمل مزود دخول آخر.', 'Could not send the link. Try later or use another provider.');
+    } finally { button.disabled = false; }
+  };
   function consumeIntent() {
     try {
       const enter = sessionStorage.getItem('forma-enter-workspace') === '1';
